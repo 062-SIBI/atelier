@@ -12,7 +12,7 @@ This one-line route was not tried in our install test [unverified]; the route we
 
 [Claude Code](#claude-code) · [Codex CLI and other agents](#any-agent-that-reads-skillmd) · [Claude.ai and Claude Desktop](#claudeai-and-claude-desktop) · [한국어](README.ko.md)
 
-One model's confident answer is still one model's answer. Atelier is a skill that turns your coding agent into the **chair** of a small studio: models from different companies build the same brief independently, score each other's work with the maker's name hidden, and the chair merges the best parts. For important (L) work, nothing reaches you until it clears the gate; quick jobs (S) use one model, and routine ones (M) one maker plus a reviewer from another company, and the skill says so when it reports them.
+One model's confident answer is still one model's answer. Atelier is a skill that turns your coding agent into the **chair** of a small studio: models from different companies build the same brief independently, score each other's work with the maker's name hidden, and the chair merges the best parts. For important (L) work, nothing reaches you as finished until it clears the gate (if it cannot, you get a stop report, or, when only one company's models are available, a draft marked as a reference only); quick jobs (S) use one model, and routine ones (M) one maker plus a reviewer from another company, and the skill says so when it reports them.
 
 ## Why one model is not enough
 
@@ -25,7 +25,7 @@ This package was built with its own method, and the scores show the problem it s
 | 19 | 0.9.3 | 7.90 / 8.475 | 1, found by both scorers on their own | fail |
 | **20** | **0.9.4** | **8.10 / 8.15**, every item 7.5 or higher | **0** | **pass** |
 
-Twenty rounds of scoring by models from other companies, and the lowest scorer decides. Full scorer reports for rounds 7, 14, 19 and 20 are summarised in the table; the other rounds are recorded in the changelog. The defects that blocked were the kind one model checking its own work tends to miss: a test that passed for the maintainer and failed as soon as a user followed the README (round 19), look-alike company names that slipped past the gate script (rounds 7 and 8), a blinding script where every fix opened a new way to miss a clue (rounds 11 to 15). What each failing round found and how it was fixed is in `CHANGELOG.md` and `references/case-studies.md`.
+Twenty rounds of scoring by models from other companies, and the lowest scorer decides. Full scorer reports for rounds 7, 14, 19 and 20 are summarised in the table; the other rounds are recorded in the changelog. The defects that blocked were the kind one model checking its own work tends to miss: a test that passed for the maintainer and failed as soon as a user followed the README (round 19), look-alike company names that slipped past the gate script (rounds 7 and 8), a blinding script where every fix opened a new way to miss a clue (rounds 11 to 15). What the reviews found and how it was fixed is recorded release by release in `CHANGELOG.md` and case by case in `references/case-studies.md`.
 
 ## How it works
 
@@ -101,7 +101,7 @@ Copy `skills/atelier/` (or `skills/atelier-ko/`) into your agent's own skills fo
 
 **Only the chair's agent needs the skill.** The other families are called from the command line with the prompts in `assets/` (see `references/cli-recipes.md`), so Codex CLI or Gemini CLI need no install to make or score. If you want another agent to be the chair, each agent reads skills from its own folder: in our install test the two skills were copied into a test project's `.claude/skills/`, `.agents/skills/` and `.codex/skills/` folders, and Claude Code, Codex CLI and Antigravity CLI each found both skills and picked the right one for a matching request. Which of those folders Codex CLI and Antigravity CLI read from was not shown in their output [unverified]; Codex CLI listed each skill twice, and in an earlier test it found none when only `.claude/skills/` held them. The test covered finding and picking the skill, not a full run in any of the three. For any other agent, check its documentation for its skills folder, and if it has none, point it at `SKILL.md` from its instruction file (`AGENTS.md`, `GEMINI.md`) [unverified].
 
-If you publish a fork, replace `062-SIBI` in the commands above and in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` with your own account. Keep the existing copyright line in `LICENSE`, as the MIT license requires; you may add your own line below it.
+If you publish a fork, replace `062-SIBI` in the commands above and in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` with your own account. Keep the existing copyright line in `LICENSE`, as the MIT license requires, and add a line below it with the same name you put in the two plugin files, because the tests check that this name appears in `LICENSE`.
 
 ## Requirements
 
@@ -142,7 +142,7 @@ The sample scores file is meant to fail (its task total is 7.80), so `gate.py` p
 
 ## FAQ
 
-**Isn't this expensive?** It uses the subscriptions you already have. S and M jobs cost little; L calls each maker and each scorer at least once per round; we have not measured usage. The skill suggests checking priorities after about five L jobs a week.
+**Isn't this expensive?** It uses the subscriptions you already have. S and M jobs cost little; L calls each maker to build a candidate and calls the scorers only for candidates that pass the automatic checks; we have not measured usage. The skill suggests checking priorities after about five L jobs a week.
 
 **What if I only have Claude and one other?** That's the two-family mode in `references/fallbacks.md`. With one family, L results are labelled "reference draft" instead of passing the gate.
 
@@ -156,7 +156,7 @@ The sample scores file is meant to fail (its task total is 7.80), so `gate.py` p
 
 ## Origin
 
-Atelier grew out of one person running Claude, Codex and Gemini side by side on real projects in late 2026. The method this skill is based on passed its own gate in the project where it grew up: its first version at a lowest common score of 8.30 and a lowest task score of 8.05, and later a smaller amendment at 8.29 and 8.09 (`references/case-studies.md`, C3). The package then went through twenty rounds of scoring itself: every package before 0.9.4 failed, 0.9.0 replaced the blinding script with a checklist the chair reads, and this package, 0.9.4, passed in round 20 with a lowest common score of 8.10, a lowest task score of 8.15 and no blocking defects. Before the credit name was filled in, its tests ran on Windows in Git Bash (95 passed) and PowerShell (93 passed, 2 skipped). On this published copy one more test is skipped on purpose, because the owner name is already filled in: Git Bash 94 passed, 1 skipped; PowerShell 92 passed, 3 skipped. The skill files here are the ones that were scored; only the two READMEs, the credit name and the changelog changed since. See `CHANGELOG.md`.
+Atelier grew out of one person running Claude, Codex and Gemini side by side on real projects in late 2026. The method this skill is based on passed its own gate in the project where it grew up: its first version at a lowest common score of 8.30 and a lowest task score of 8.05, and later a smaller amendment at 8.29 and 8.09 (`references/case-studies.md`, C3). The package then went through twenty rounds of scoring itself: rounds 7, 14 and 19 in the table did not pass, `CHANGELOG.md` lists the blocking defects that reviews found in the earlier packages it records, 0.9.0 replaced the blinding script with a checklist the chair reads, and this package, 0.9.4, passed in round 20 with a lowest common score of 8.10, a lowest task score of 8.15 and no blocking defects. Before the credit name was filled in, its tests ran on Windows in Git Bash (95 passed) and PowerShell (93 passed, 2 skipped). On this published copy one more test is skipped on purpose, because the owner name is already filled in: Git Bash 94 passed, 1 skipped; PowerShell 92 passed, 3 skipped. The skill files here are the ones that were scored; only the two READMEs, the credit name and the changelog changed since. See `CHANGELOG.md`.
 
 ## License
 
