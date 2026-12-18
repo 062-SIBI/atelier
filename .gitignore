@@ -1,0 +1,6 @@
+# Keep private label notes, blinded copies and run folders out of the repo
+private/
+runs/
+.env
+*.key
+blinded/

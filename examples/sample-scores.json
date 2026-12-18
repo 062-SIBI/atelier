@@ -1,0 +1,68 @@
+{
+  "tier": "L",
+  "candidate": "merge-v1",
+  "required_gates": [
+    "no-unconfirmed-claims",
+    "within-scope"
+  ],
+  "weights": {
+    "goal": 25,
+    "accuracy": 25,
+    "feasibility": 20,
+    "usability": 15,
+    "risk": 15
+  },
+  "task_weights": {
+    "clarity-of-offer": 60,
+    "brand-fit": 40
+  },
+  "roster": [
+    {"family": "anthropic", "role": "maker"},
+    {"family": "openai", "role": "scorer"},
+    {"family": "google", "role": "scorer"}
+  ],
+  "scorers": [
+    {
+      "family": "openai",
+      "candidate": "merge-v1",
+      "blind": true,
+      "gates": {
+        "no-unconfirmed-claims": "pass",
+        "within-scope": "pass"
+      },
+      "scores": {
+        "goal": 8.5,
+        "accuracy": 8,
+        "feasibility": 8,
+        "usability": 8.5,
+        "risk": 8
+      },
+      "task_scores": {
+        "clarity-of-offer": 8.5,
+        "brand-fit": 8
+      },
+      "blocking_defects": []
+    },
+    {
+      "family": "google",
+      "candidate": "merge-v1",
+      "blind": true,
+      "gates": {
+        "no-unconfirmed-claims": "pass",
+        "within-scope": "pass"
+      },
+      "scores": {
+        "goal": 8,
+        "accuracy": 7.5,
+        "feasibility": 8,
+        "usability": 9,
+        "risk": 8
+      },
+      "task_scores": {
+        "clarity-of-offer": 8,
+        "brand-fit": 7.5
+      },
+      "blocking_defects": []
+    }
+  ]
+}

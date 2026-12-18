@@ -1,0 +1,11 @@
+{
+  "name": "atelier",
+  "owner": { "name": "062-SIBI" },
+  "plugins": [
+    {
+      "name": "atelier",
+      "source": "./",
+      "description": "Multi-model studio: rubric first, independent candidates, blind cross-scoring, merge, 8-point gate."
+    }
+  ]
+}
