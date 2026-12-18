@@ -1,6 +1,6 @@
 # Atelier
 
-**Put every AI you already pay for to work: Claude, Codex, Gemini and any other model build independently, critique each other blind, and important work reaches you only after every scoring model from another company scores it 8/10 or higher.**
+**Put every AI you already pay for to work: Claude, Codex, Gemini and any other model build independently, critique each other blind, and important work reaches you only after every scoring model from another company scores it 8/10 or higher; if it does not get there, you get a plain stop report instead.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE) [![Version 0.9.4](https://img.shields.io/badge/version-0.9.4-0891b2?style=flat-square)](CHANGELOG.md) [![Agent Skills](https://img.shields.io/badge/format-SKILL.md-7C3AED?style=flat-square)](skills/atelier/SKILL.md) [![Skill discovery tested: Claude Code, Codex CLI, Antigravity CLI](https://img.shields.io/badge/discovery_tested-Claude_Code_%7C_Codex_CLI_%7C_Antigravity_CLI-orange?style=flat-square)](#which-agent-needs-it) [![한국어](https://img.shields.io/badge/lang-한국어-e11d48?style=flat-square)](README.ko.md)
 
@@ -25,7 +25,7 @@ This package was built with its own method, and the scores show the problem it s
 | 19 | 0.9.3 | 7.90 / 8.475 | 1, found by both scorers on their own | fail |
 | **20** | **0.9.4** | **8.10 / 8.15**, every item 7.5 or higher | **0** | **pass** |
 
-Twenty rounds of scoring by models from other companies, and the lowest scorer decides. Full scorer reports for rounds 7, 14, 19 and 20 are summarised in the table; the other rounds are recorded in the changelog. The defects that blocked were the kind one model checking its own work tends to miss: a test that passed for the maintainer and failed as soon as a user followed the README (round 19), look-alike company names that slipped past the gate script (rounds 7 and 8), a blinding script where every fix opened a new way to miss a clue (rounds 11 to 15). What the reviews found and how it was fixed is recorded release by release in `CHANGELOG.md` and case by case in `references/case-studies.md`.
+The package passed in round 20, and the lowest scorer decides. The table summarises the scorer reports kept for rounds 7, 14, 19 and 20. The defects that blocked were the kind one model checking its own work tends to miss: a test that passed for the maintainer and failed as soon as a user followed the README (round 19), look-alike company names that slipped past the gate script (rounds 7 and 8), a blinding script where every fix opened a new way to miss a clue (rounds 11 to 15). From 0.6.1 on, `CHANGELOG.md` names the review round behind each release and the blocking defects it fixed.
 
 ## How it works
 
@@ -44,7 +44,7 @@ Small jobs stay small: **S** (one model, no scoring) and **M** (one maker, one r
 
 ## What you get back
 
-For an L job the chair comes back with one of two things:
+When an L job passes, the chair comes back with something like this:
 
 ```
 PASS (L job, 3 families)
@@ -53,7 +53,7 @@ Made by: Anthropic, OpenAI, Google (one candidate each) · Each scored blind by 
 Exact model names stay in the private run log
 ```
 
-(The numbers above are made up.) Or the best score it reached, what was still missing, and your options. It never presents a result that failed the gate as a pass.
+(The numbers above are made up.) When it does not pass, the chair comes back with a stop report: any scores it has (a run can stop before scoring, when every candidate fails the automatic checks twice), what is still missing, and your options. When only one company's models are available, an L job ends as a draft marked as a reference, never as a pass. It never presents a result that failed the gate as a pass.
 
 ## Principles
 
@@ -105,7 +105,7 @@ If you publish a fork, replace `062-SIBI` in the commands above and in `.claude-
 
 ## Requirements
 
-- At least **two** of: Claude Code, Codex CLI, Gemini CLI (or Antigravity CLI), signed in with plans you already have. Three is best.
+- For an L job to be able to pass, AI tools from at least **two** different model companies, signed in with plans you already have. For example two or three of Claude Code, Codex CLI and Gemini CLI (or Antigravity CLI); a model from another company counts too. With one company only, S jobs work as usual and an L job ends as a reference draft.
 - Python 3 for the helper script `gate.py` (standard library only).
 - No API keys or new paid plans are needed by the skill itself.
 
@@ -116,7 +116,7 @@ Ask your agent things like:
 - "Have Codex and Gemini each draft the onboarding flow, then cross-score them."
 - "This is an L job. Do the criteria meeting first."
 
-For an L job the chair asks you twice before anything is built: first to approve a de-identified summary and which outside models will see what, then to approve the brief and final rubric together. It then comes back with either a result that passed the gate or the best score, what was missing, and your options.
+For an L job the chair asks you twice before anything is built: first to approve a de-identified summary and which outside models will see what, then to approve the brief and final rubric together. It then comes back with a result that passed the gate, or with a stop report as described in [What you get back](#what-you-get-back).
 
 ## What's inside
 
@@ -156,7 +156,7 @@ The sample scores file is meant to fail (its task total is 7.80), so `gate.py` p
 
 ## Origin
 
-Atelier grew out of one person running Claude, Codex and Gemini side by side on real projects in late 2026. The method this skill is based on passed its own gate in the project where it grew up: its first version at a lowest common score of 8.30 and a lowest task score of 8.05, and later a smaller amendment at 8.29 and 8.09 (`references/case-studies.md`, C3). The package then went through twenty rounds of scoring itself: rounds 7, 14 and 19 in the table did not pass, `CHANGELOG.md` lists the blocking defects that reviews found in the earlier packages it records, 0.9.0 replaced the blinding script with a checklist the chair reads, and this package, 0.9.4, passed in round 20 with a lowest common score of 8.10, a lowest task score of 8.15 and no blocking defects. Before the credit name was filled in, its tests ran on Windows in Git Bash (95 passed) and PowerShell (93 passed, 2 skipped). On this published copy one more test is skipped on purpose, because the owner name is already filled in: Git Bash 94 passed, 1 skipped; PowerShell 92 passed, 3 skipped. The skill files here are the ones that were scored; only the two READMEs, the credit name and the changelog changed since. See `CHANGELOG.md`.
+Atelier grew out of one person running Claude, Codex and Gemini side by side on real projects in late 2026. The method this skill is based on passed its own gate in the project where it grew up: its first version at a lowest common score of 8.30 and a lowest task score of 8.05, and later a smaller amendment at 8.29 and 8.09 (`references/case-studies.md`, C3). The package itself was then reviewed in numbered rounds: rounds 7, 14 and 19 in the table did not pass, 0.9.0 replaced the blinding script with a checklist the chair reads, and this package, 0.9.4, passed in round 20 with a lowest common score of 8.10, a lowest task score of 8.15 and no blocking defects. Before the credit name was filled in, its tests ran on Windows in Git Bash (95 passed) and PowerShell (93 passed, 2 skipped). On this published copy one more test is skipped on purpose, because the owner name is already filled in: Git Bash 94 passed, 1 skipped; PowerShell 92 passed, 3 skipped. The skill files here are the ones that were scored; only the two READMEs, the credit name and the changelog changed since. See `CHANGELOG.md`.
 
 ## License
 
