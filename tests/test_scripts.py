@@ -23,7 +23,7 @@ VERSION = "0.9.4"
 
 
 def run(script, *args, cwd=None):
-    return subprocess.run([sys.executable, "-I", "-B", str(script), *map(str, args)],
+    return subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", str(script), *map(str, args)],
                           capture_output=True, text=True, encoding="utf-8", cwd=cwd)
 
 
