@@ -6,7 +6,7 @@ Round 19 fix: both scorers found the same blocking defect, reproduced.
 - Tests: 95.
 - Release: 0.9.4 passed round 20 (lowest other-family scorer: common 8.10, task 8.15, every item 7.5 or higher, no blocking defects). For publishing, the READMEs were rewritten (scores from earlier rounds, install per agent, a sample result) and the credit name was filled in; the skill files are unchanged from the scored version.
 - Release fix (found in round 24, reproduced): on Windows set to Korean, Python 3.12.14 wrote `gate.py`'s output in the system code page while the tests read it as UTF-8, so one test errored. The test runner now starts `gate.py` with `-X utf8`; with that change the tests ran there with no failures and no errors with Python 3.12.14, apart from the ones skipped on purpose (checked in round 25). The plugin description now says that important work that cannot pass ends in a stop report.
-- Credit: the author name in `LICENSE`, `plugin.json` and `marketplace.json` is now 시온 - 06; the GitHub account and install commands stay `062-SIBI/atelier`.
+- Credit: the author name in `LICENSE`, `plugin.json` and `marketplace.json` is now 시온; the GitHub account and install commands stay `062-SIBI/atelier`.
 
 ## 0.9.3 (2026-12)
 Round 18 fixes: one scorer passed 0.9.2 and the other found one blocking defect, reproduced.

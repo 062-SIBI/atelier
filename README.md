@@ -160,4 +160,4 @@ Atelier grew out of one person running Claude, Codex and Gemini side by side on 
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Made by 시온 - 06 (Sion), GitHub [@062-SIBI](https://github.com/062-SIBI).
+MIT. See [LICENSE](LICENSE). Made by 시온 (Sion), GitHub [@062-SIBI](https://github.com/062-SIBI).

@@ -160,4 +160,4 @@ python3 -m unittest discover -s tests
 
 ## 라이선스
 
-MIT. [LICENSE](LICENSE) 참고. 만든 사람: 시온 - 06, GitHub [@062-SIBI](https://github.com/062-SIBI).
+MIT. [LICENSE](LICENSE) 참고. 만든 사람: 시온, GitHub [@062-SIBI](https://github.com/062-SIBI).
