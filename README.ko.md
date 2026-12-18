@@ -101,7 +101,7 @@ npx skills add 062-SIBI/atelier --skill atelier      # 영어
 
 **스킬은 의장 에이전트에만 있으면 된다.** 다른 회사는 `assets/`의 지시문으로 명령줄에서 부르므로(`references/cli-recipes.md`), Codex CLI나 Gemini CLI는 설치 없이 제작과 채점을 한다. 다른 에이전트를 의장으로 쓰고 싶다면, 에이전트마다 스킬을 읽는 폴더가 다르다는 점을 기억한다. 설치 시험에서는 두 스킬을 시험용 프로젝트의 `.claude/skills/`, `.agents/skills/`, `.codex/skills/` 세 폴더에 복사했고, Claude Code, Codex CLI, Antigravity CLI가 모두 두 스킬을 찾아 맞는 요청에 맞는 스킬을 골랐다. Codex CLI와 Antigravity CLI가 그중 어느 폴더에서 읽었는지는 출력에 나오지 않았다 [미확인]. Codex CLI는 스킬마다 두 번씩 보여 주었고, 그 전 시험에서 `.claude/skills/`에만 두었을 때는 하나도 찾지 못했다. 이 시험은 찾고 고르는 데까지였고, 세 도구 어디서도 처음부터 끝까지 돌려 보지는 않았다. 다른 에이전트는 문서에서 스킬 폴더를 확인하고, 그런 폴더가 없으면 지시 파일(`AGENTS.md`, `GEMINI.md`)에서 `SKILL.md`를 가리키게 한다 [미확인].
 
-포크해서 올린다면 위 명령과 `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`의 `062-SIBI`를 내 계정으로 바꾼다. `LICENSE`의 원래 저작권 줄은 MIT 라이선스 조건대로 그대로 두고, 그 아래에 두 플러그인 파일에 넣은 것과 같은 이름으로 줄을 더한다. 시험이 그 이름이 `LICENSE`에 있는지 확인하기 때문이다.
+포크해서 올린다면 위 명령의 `062-SIBI`는 내 계정으로, `.claude-plugin/plugin.json`과 `.claude-plugin/marketplace.json`의 저작자 이름은 내 이름으로 바꾼다. `LICENSE`의 원래 저작권 줄은 MIT 라이선스 조건대로 그대로 두고, 그 아래에 두 플러그인 파일에 넣은 것과 같은 이름으로 줄을 더한다. 시험이 그 이름이 `LICENSE`에 있는지 확인하기 때문이다.
 
 ## 필요한 것
 
@@ -160,4 +160,4 @@ python3 -m unittest discover -s tests
 
 ## 라이선스
 
-MIT. [LICENSE](LICENSE) 참고.
+MIT. [LICENSE](LICENSE) 참고. 만든 사람: 시온 - 06, GitHub [@062-SIBI](https://github.com/062-SIBI).

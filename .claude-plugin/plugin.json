@@ -3,7 +3,7 @@
   "description": "Put every AI the user already has to work: several model families build, blind-score and merge important work, and important work is presented as finished only when every other-family scorer rates it 8/10 or higher; otherwise you get a stop report. English (atelier) and Korean (atelier-ko) skills.",
   "version": "0.9.4",
   "author": {
-    "name": "062-SIBI"
+    "name": "시온 - 06"
   },
   "license": "MIT",
   "keywords": [

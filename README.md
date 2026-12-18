@@ -101,7 +101,7 @@ Copy `skills/atelier/` (or `skills/atelier-ko/`) into your agent's own skills fo
 
 **Only the chair's agent needs the skill.** The other families are called from the command line with the prompts in `assets/` (see `references/cli-recipes.md`), so Codex CLI or Gemini CLI need no install to make or score. If you want another agent to be the chair, each agent reads skills from its own folder: in our install test the two skills were copied into a test project's `.claude/skills/`, `.agents/skills/` and `.codex/skills/` folders, and Claude Code, Codex CLI and Antigravity CLI each found both skills and picked the right one for a matching request. Which of those folders Codex CLI and Antigravity CLI read from was not shown in their output [unverified]; Codex CLI listed each skill twice, and in an earlier test it found none when only `.claude/skills/` held them. The test covered finding and picking the skill, not a full run in any of the three. For any other agent, check its documentation for its skills folder, and if it has none, point it at `SKILL.md` from its instruction file (`AGENTS.md`, `GEMINI.md`) [unverified].
 
-If you publish a fork, replace `062-SIBI` in the commands above and in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` with your own account. Keep the existing copyright line in `LICENSE`, as the MIT license requires, and add a line below it with the same name you put in the two plugin files, because the tests check that this name appears in `LICENSE`.
+If you publish a fork, replace `062-SIBI` in the commands above with your own account, and the author name in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` with your own name. Keep the existing copyright line in `LICENSE`, as the MIT license requires, and add a line below it with the same name you put in the two plugin files, because the tests check that this name appears in `LICENSE`.
 
 ## Requirements
 
@@ -160,4 +160,4 @@ Atelier grew out of one person running Claude, Codex and Gemini side by side on 
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Made by 시온 - 06 (Sion), GitHub [@062-SIBI](https://github.com/062-SIBI).
