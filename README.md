@@ -2,11 +2,13 @@
 
 **Put every AI you already pay for to work: Claude, Codex, Gemini and any other model build independently, critique each other blind, and important work reaches you only after every scoring model from another company scores it 8/10 or higher.**
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE) [![Version 0.9.4](https://img.shields.io/badge/version-0.9.4-0891b2?style=flat-square)](CHANGELOG.md) [![Agent Skills](https://img.shields.io/badge/format-SKILL.md-7C3AED?style=flat-square)](skills/atelier/SKILL.md) [![Works with Claude Code, Codex CLI, Gemini CLI, Antigravity CLI](https://img.shields.io/badge/works_with-Claude_Code_%7C_Codex_CLI_%7C_Gemini_CLI-orange?style=flat-square)](#install) [![한국어](https://img.shields.io/badge/lang-한국어-e11d48?style=flat-square)](README.ko.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE) [![Version 0.9.4](https://img.shields.io/badge/version-0.9.4-0891b2?style=flat-square)](CHANGELOG.md) [![Agent Skills](https://img.shields.io/badge/format-SKILL.md-7C3AED?style=flat-square)](skills/atelier/SKILL.md) [![Skill discovery tested: Claude Code, Codex CLI, Antigravity CLI](https://img.shields.io/badge/discovery_tested-Claude_Code_%7C_Codex_CLI_%7C_Antigravity_CLI-orange?style=flat-square)](#which-agent-needs-it) [![한국어](https://img.shields.io/badge/lang-한국어-e11d48?style=flat-square)](README.ko.md)
 
 ```bash
 npx skills add 062-SIBI/atelier --skill atelier
 ```
+
+This one-line route was not tried in our install test [unverified]; the route we tested is [Manual](#manual).
 
 [Claude Code](#claude-code) · [Codex CLI and other agents](#any-agent-that-reads-skillmd) · [Claude.ai and Claude Desktop](#claudeai-and-claude-desktop) · [한국어](README.ko.md)
 
@@ -14,7 +16,7 @@ One model's confident answer is still one model's answer. Atelier is a skill tha
 
 ## Why one model is not enough
 
-This package was built with its own method, and the scores show the problem it solves. In round 7, one company's model scored the package 8.70 with no blocking defects. A model from another company found five, and the maintainer reproduced four of them in code. An average of the two would have passed it.
+This package was built with its own method, and the scores show the problem it solves. In round 7, a model from one company scored the package 8.70 with no blocking defects. A model from another company scored it 7.175 and found five blocking defects. Had the first model been the only scorer, the package would have passed.
 
 | Round | Package | Lowest scorer (common / task) | Blocking defects | Result |
 |---|---|---|---|---|
@@ -23,7 +25,7 @@ This package was built with its own method, and the scores show the problem it s
 | 19 | 0.9.3 | 7.90 / 8.475 | 1, found by both scorers on their own | fail |
 | **20** | **0.9.4** | **8.10 / 8.15**, every item 7.5 or higher | **0** | **pass** |
 
-Twenty rounds, two scorers from two other companies, and the lowest of them decides. The defects that blocked were the kind one model checking its own work tends to miss: a test that passed for the maintainer and failed as soon as a user followed the README (round 19), look-alike company names that slipped past the gate script (rounds 7 and 8), a blinding script where every fix opened a new way to miss a clue (rounds 11 to 15). What each failing round found and how it was fixed is in `CHANGELOG.md` and `references/case-studies.md`.
+Twenty rounds of scoring by models from other companies, and the lowest scorer decides. Full scorer reports for rounds 7, 14, 19 and 20 are summarised in the table; the other rounds are recorded in the changelog. The defects that blocked were the kind one model checking its own work tends to miss: a test that passed for the maintainer and failed as soon as a user followed the README (round 19), look-alike company names that slipped past the gate script (rounds 7 and 8), a blinding script where every fix opened a new way to miss a clue (rounds 11 to 15). What each failing round found and how it was fixed is in `CHANGELOG.md` and `references/case-studies.md`.
 
 ## How it works
 
@@ -46,12 +48,12 @@ For an L job the chair comes back with one of two things:
 
 ```
 PASS (L job, 3 families)
-Lowest other-family scorer: common 8.10, task 8.15, every item ≥ 7, 0 blocking defects
-Made by: Claude · Scored blind by: Codex, Gemini · Merged by: Claude
-Run log: exact models, time, scores
+Lowest other-family scorer: common 8.2, task 8.3, every item ≥ 7, 0 blocking defects
+Made by: Anthropic, OpenAI, Google (one candidate each) · Each scored blind by the two families that did not make it · Merged by: the chair
+Exact model names stay in the private run log
 ```
 
-or the best score it reached, what was still missing, and your options. It never presents a result that failed the gate as a pass.
+(The numbers above are made up.) Or the best score it reached, what was still missing, and your options. It never presents a result that failed the gate as a pass.
 
 ## Principles
 
@@ -67,6 +69,8 @@ or the best score it reached, what was still missing, and your options. It never
 
 `atelier` is the English skill and `atelier-ko` the Korean one. Install either or both.
 
+Our install test copied the skill folders by hand (the Manual route below). The plugin, `npx skills` and ZIP routes follow each tool's documented format but were not tried [unverified].
+
 ### Claude Code
 
 ```
@@ -74,11 +78,11 @@ or the best score it reached, what was still missing, and your options. It never
 /plugin install atelier@atelier
 ```
 
-The plugin brings both skills.
+Not tried in our install test [unverified]. The plugin is set up to bring both skills.
 
 ### Any agent that reads `SKILL.md`
 
-Claude Code, Codex CLI, Gemini CLI, Cursor and others:
+Meant for Claude Code, Codex CLI, Gemini CLI, Cursor and others. Not tried in our install test, with any of them [unverified]:
 
 ```bash
 npx skills add 062-SIBI/atelier --skill atelier      # English
@@ -87,17 +91,17 @@ npx skills add 062-SIBI/atelier --skill atelier-ko   # Korean
 
 ### Claude.ai and Claude Desktop
 
-Download the repository (**Code → Download ZIP**), zip the `skills/atelier` folder (or `skills/atelier-ko`) on its own, and upload that ZIP as a skill in Claude's settings.
+Download the repository (**Code → Download ZIP**), zip the `skills/atelier` folder (or `skills/atelier-ko`) on its own, and upload that ZIP as a skill in Claude's settings. Not tried in our install test [unverified].
 
 ### Manual
 
-Copy `skills/atelier/` (or `skills/atelier-ko/`) into your agent's own skills folder, for example `~/.claude/skills/atelier/` for Claude Code. For Codex CLI and Antigravity CLI, our install test used a project's `.agents/skills/` and `.codex/skills/` folders (see below).
+Copy `skills/atelier/` (or `skills/atelier-ko/`) into your agent's own skills folder, for example `~/.claude/skills/atelier/` for Claude Code (this user-wide folder was not tried [unverified]; our test used a project's `.claude/skills/`). For Codex CLI and Antigravity CLI, our install test used a project's `.agents/skills/` and `.codex/skills/` folders (see below).
 
 ### Which agent needs it
 
 **Only the chair's agent needs the skill.** The other families are called from the command line with the prompts in `assets/` (see `references/cli-recipes.md`), so Codex CLI or Gemini CLI need no install to make or score. If you want another agent to be the chair, each agent reads skills from its own folder: in our install test the two skills were copied into a test project's `.claude/skills/`, `.agents/skills/` and `.codex/skills/` folders, and Claude Code, Codex CLI and Antigravity CLI each found both skills and picked the right one for a matching request. Which of those folders Codex CLI and Antigravity CLI read from was not shown in their output [unverified]; Codex CLI listed each skill twice, and in an earlier test it found none when only `.claude/skills/` held them. The test covered finding and picking the skill, not a full run in any of the three. For any other agent, check its documentation for its skills folder, and if it has none, point it at `SKILL.md` from its instruction file (`AGENTS.md`, `GEMINI.md`) [unverified].
 
-If you publish a fork, replace `062-SIBI` in the commands above with your own account, and the name in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `LICENSE` with the name to credit.
+If you publish a fork, replace `062-SIBI` in the commands above and in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` with your own account. Keep the existing copyright line in `LICENSE`, as the MIT license requires; you may add your own line below it.
 
 ## Requirements
 
@@ -134,17 +138,17 @@ Try the gate check, then run the tests:
 python3 skills/atelier/scripts/gate.py examples/sample-scores.json
 python3 -m unittest discover -s tests
 ```
-On Windows, type `py` or `python` instead of `python3`.
+The sample scores file is meant to fail (its task total is 7.80), so `gate.py` prints FAIL and exits 1. On Windows, type `py` or `python` instead of `python3`.
 
 ## FAQ
 
-**Isn't this expensive?** It uses the subscriptions you already have. S and M jobs cost little; L runs about two to three model calls per stage. The skill suggests checking priorities after about five L jobs a week.
+**Isn't this expensive?** It uses the subscriptions you already have. S and M jobs cost little; L calls each maker and each scorer at least once per round; we have not measured usage. The skill suggests checking priorities after about five L jobs a week.
 
 **What if I only have Claude and one other?** That's the two-family mode in `references/fallbacks.md`. With one family, L results are labelled "reference draft" instead of passing the gate.
 
 **Can a model see who made a candidate?** The blinding step makes it much harder, not impossible: writing style or code habits can still point to a maker. The chair copies the candidates by hand under shuffled letters (`A.md`, `B.md` ...), keeps the label list in a private note, and reads every copy with `references/blinding-checklist.md`: maker names used as signatures, attribution lines, paths, timestamps, telltale phrasing, private data, hidden characters, and differences between the files (type, line endings, byte order mark, final newline, identical copies). The chair fixes each clue by hand, checks each copy against its source with `diff -u` and keeps the originals and other scores out of the scorer's reach. There is no blinding script: earlier versions had one, and every review found a new way its guessing missed a clue, so the chair's reading is the check.
 
-**What does `gate.py` check?** Arithmetic and structure only: exact weighted totals, the 8-point rule, required fields, plain ASCII names, and that the roster you wrote is complete (one maker, a blind score from every other family not out, open defects cleared). It cannot tell two names for one company apart, and it does not know whether a score was blind, whether each out note and company note is true, or whether a family left off the roster really cannot do the job or be run with write isolation; you check those and record them in the run log.
+**What does `gate.py` check?** Arithmetic and structure only: exact weighted totals, the 8-point rule, required fields, plain ASCII names, and that the roster you wrote is complete (one maker, a blind score from every other family not out, open defects cleared). It cannot tell two names for one company apart, and it does not know whether a score was blind, whether each out note and company note is true, or whether a family left off the roster really cannot do the job or be run with write isolation, or whether a replacement blind score was made after the void one; you check those and record them in the run log.
 
 **Has it been used on real work?** Yes. `references/case-studies.md` has eight anonymised runs, including the ones that failed and why.
 
@@ -152,7 +156,7 @@ On Windows, type `py` or `python` instead of `python3`.
 
 ## Origin
 
-Atelier grew out of one person running Claude, Codex and Gemini side by side on real projects in late 2026. The method this skill is based on first passed its own gate in the project where it grew up (an amendment of the method itself, with a lowest common score of 8.29 and a lowest task score of 8.09). The package then went through twenty rounds of scoring itself: packages 0.5.x to 0.8.x did not pass, 0.9.0 replaced the blinding script with a checklist the chair reads, and this package, 0.9.4, passed in round 20 with a lowest common score of 8.10, a lowest task score of 8.15 and no blocking defects. Its tests ran on Windows in Git Bash (95 passed) and PowerShell (93 passed, 2 skipped). The skill files here are the ones that were scored; only this README, the credit name and the changelog changed since. See `CHANGELOG.md`.
+Atelier grew out of one person running Claude, Codex and Gemini side by side on real projects in late 2026. The method this skill is based on passed its own gate in the project where it grew up: its first version at a lowest common score of 8.30 and a lowest task score of 8.05, and later a smaller amendment at 8.29 and 8.09 (`references/case-studies.md`, C3). The package then went through twenty rounds of scoring itself: every package before 0.9.4 failed, 0.9.0 replaced the blinding script with a checklist the chair reads, and this package, 0.9.4, passed in round 20 with a lowest common score of 8.10, a lowest task score of 8.15 and no blocking defects. Before the credit name was filled in, its tests ran on Windows in Git Bash (95 passed) and PowerShell (93 passed, 2 skipped). On this published copy one more test is skipped on purpose, because the owner name is already filled in: Git Bash 94 passed, 1 skipped; PowerShell 92 passed, 3 skipped. The skill files here are the ones that were scored; only the two READMEs, the credit name and the changelog changed since. See `CHANGELOG.md`.
 
 ## License
 

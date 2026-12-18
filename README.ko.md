@@ -2,11 +2,13 @@
 
 **이미 쓰는 AI를 모두 일하게 하는 스킬. Claude·Codex·Gemini와 그 밖의 모델이 따로 만들고, 이름을 가린 채 서로 채점하고, 중요한 일은 다른 회사의 채점 모델 모두가 8점 이상 준 결과만 보여 준다.**
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE) [![Version 0.9.4](https://img.shields.io/badge/version-0.9.4-0891b2?style=flat-square)](CHANGELOG.md) [![Agent Skills](https://img.shields.io/badge/format-SKILL.md-7C3AED?style=flat-square)](skills/atelier-ko/SKILL.md) [![Works with Claude Code, Codex CLI, Gemini CLI, Antigravity CLI](https://img.shields.io/badge/works_with-Claude_Code_%7C_Codex_CLI_%7C_Gemini_CLI-orange?style=flat-square)](#설치) [![English](https://img.shields.io/badge/lang-English-2563eb?style=flat-square)](README.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE) [![Version 0.9.4](https://img.shields.io/badge/version-0.9.4-0891b2?style=flat-square)](CHANGELOG.md) [![Agent Skills](https://img.shields.io/badge/format-SKILL.md-7C3AED?style=flat-square)](skills/atelier-ko/SKILL.md) [![Skill discovery tested: Claude Code, Codex CLI, Antigravity CLI](https://img.shields.io/badge/discovery_tested-Claude_Code_%7C_Codex_CLI_%7C_Antigravity_CLI-orange?style=flat-square)](#어느-에이전트에-깔아야-하나) [![English](https://img.shields.io/badge/lang-English-2563eb?style=flat-square)](README.md)
 
 ```bash
 npx skills add 062-SIBI/atelier --skill atelier-ko
 ```
+
+이 한 줄 설치는 설치 시험에서 해 보지 않았다 [미확인]. 시험한 방법은 [직접 복사](#직접-복사)다.
 
 [Claude Code](#claude-code) · [Codex CLI와 다른 에이전트](#skillmd를-읽는-에이전트) · [Claude.ai와 Claude 데스크톱](#claudeai와-claude-데스크톱) · [English](README.md)
 
@@ -14,7 +16,7 @@ npx skills add 062-SIBI/atelier --skill atelier-ko
 
 ## 왜 모델 하나로는 부족한가
 
-이 패키지는 자기 방식으로 만들어졌고, 그 점수가 이 스킬이 푸는 문제를 그대로 보여 준다. 7차에서 한 회사의 모델은 패키지에 8.70점을 주고 막는 결함이 없다고 했다. 다른 회사의 모델은 다섯 개를 찾았고, 그중 넷은 코드로 재현됐다. 두 점수를 평균 냈다면 통과했을 것이다.
+이 패키지는 자기 방식으로 만들어졌고, 그 점수가 이 스킬이 푸는 문제를 그대로 보여 준다. 7차에서 한 회사의 모델은 패키지에 8.70점을 주고 막는 결함이 없다고 했다. 다른 회사의 모델은 7.175점을 주고 막는 결함 다섯 개를 찾았다. 첫 모델 혼자 채점했다면 통과했을 것이다.
 
 | 차수 | 패키지 | 가장 낮은 채점자 (공통 / 작업) | 막는 결함 | 결과 |
 |---|---|---|---|---|
@@ -23,7 +25,7 @@ npx skills add 062-SIBI/atelier --skill atelier-ko
 | 19 | 0.9.3 | 7.90 / 8.475 | 1, 두 채점자가 따로 같은 결함을 찾음 | 미달 |
 | **20** | **0.9.4** | **8.10 / 8.15**, 모든 항목 7.5 이상 | **0** | **통과** |
 
-스무 번의 채점, 다른 두 회사의 채점자, 그리고 그중 낮은 점수로 정한다. 막은 결함은 모델 하나가 자기 일을 검사할 때 놓치기 쉬운 것들이었다. 만든 쪽에서는 통과하던 시험이 사용자가 README대로 하자마자 실패한 일(19차), 비슷하게 생긴 회사 이름이 관문 스크립트를 빠져나간 일(7·8차), 고칠 때마다 흔적을 놓치는 새 길이 생긴 가리기 스크립트(11~15차). 미달한 차수마다 무엇을 찾았고 어떻게 고쳤는지는 `CHANGELOG.md`와 `references/case-studies.md`에 있다.
+다른 회사 모델이 스무 차례 채점했고, 가장 낮은 채점자가 결과를 정한다. 표에는 채점 보고서가 모두 있는 7·14·19·20차를 정리했고, 다른 차수는 변경 기록에 남아 있다. 막은 결함은 모델 하나가 자기 일을 검사할 때 놓치기 쉬운 것들이었다. 만든 쪽에서는 통과하던 시험이 사용자가 README대로 하자마자 실패한 일(19차), 비슷하게 생긴 회사 이름이 관문 스크립트를 빠져나간 일(7·8차), 고칠 때마다 흔적을 놓치는 새 길이 생긴 가리기 스크립트(11~15차). 미달한 차수마다 무엇을 찾았고 어떻게 고쳤는지는 `CHANGELOG.md`와 `references/case-studies.md`에 있다.
 
 ## 어떻게 돌아가나
 
@@ -46,12 +48,12 @@ L 작업이면 의장은 둘 중 하나를 가지고 돌아온다.
 
 ```
 통과 (L 작업, 3개 회사)
-가장 낮은 다른 회사 채점자: 공통 8.10, 작업 8.15, 모든 항목 7 이상, 막는 결함 0
-제작: Claude · 가린 채 채점: Codex, Gemini · 통합: Claude
-실행 기록: 실제 모델, 시간, 점수
+가장 낮은 다른 회사 채점자: 공통 8.2, 작업 8.3, 모든 항목 7 이상, 막는 결함 0
+제작: Anthropic, OpenAI, Google(회사마다 후보 하나) · 후보마다 만들지 않은 두 회사가 가린 채 채점 · 통합: 의장
+실제 모델 이름은 비공개 실행 기록에만 둔다
 ```
 
-아니면 도달한 최고 점수, 아직 부족한 점, 선택지. 관문을 넘지 못한 결과를 통과라고 내놓지 않는다.
+(위 숫자는 지어낸 것이다.) 아니면 도달한 최고 점수, 아직 부족한 점, 선택지. 관문을 넘지 못한 결과를 통과라고 내놓지 않는다.
 
 ## 원칙
 
@@ -67,6 +69,8 @@ L 작업이면 의장은 둘 중 하나를 가지고 돌아온다.
 
 `atelier-ko`가 한국어 스킬, `atelier`가 영어 스킬이다. 하나만 깔아도, 둘 다 깔아도 된다.
 
+설치 시험에서는 스킬 폴더를 직접 복사했다(아래 '직접 복사'). 플러그인, `npx skills`, ZIP 방법은 각 도구의 문서 형식을 따랐지만 해 보지는 않았다 [미확인].
+
 ### Claude Code
 
 ```
@@ -74,11 +78,11 @@ L 작업이면 의장은 둘 중 하나를 가지고 돌아온다.
 /plugin install atelier@atelier
 ```
 
-플러그인에는 두 스킬이 모두 들어 있다.
+설치 시험에서 해 보지 않았다 [미확인]. 플러그인은 두 스킬을 모두 가져오도록 만들어 두었다.
 
 ### `SKILL.md`를 읽는 에이전트
 
-Claude Code, Codex CLI, Gemini CLI, Cursor 등:
+Claude Code, Codex CLI, Gemini CLI, Cursor 등을 위한 방법이다. 설치 시험에서 어느 도구로도 해 보지 않았다 [미확인]:
 
 ```bash
 npx skills add 062-SIBI/atelier --skill atelier-ko   # 한국어
@@ -87,17 +91,17 @@ npx skills add 062-SIBI/atelier --skill atelier      # 영어
 
 ### Claude.ai와 Claude 데스크톱
 
-저장소를 내려받고(**Code → Download ZIP**), `skills/atelier-ko` 폴더(또는 `skills/atelier`)만 따로 ZIP으로 묶어 Claude 설정에서 스킬로 올린다.
+저장소를 내려받고(**Code → Download ZIP**), `skills/atelier-ko` 폴더(또는 `skills/atelier`)만 따로 ZIP으로 묶어 Claude 설정에서 스킬로 올린다. 설치 시험에서 해 보지 않았다 [미확인].
 
 ### 직접 복사
 
-`skills/atelier-ko/`(또는 `skills/atelier/`)를 쓰는 에이전트의 스킬 폴더에 복사한다. Claude Code라면 `~/.claude/skills/atelier-ko/`. Codex CLI와 Antigravity CLI는 설치 시험에서 프로젝트의 `.agents/skills/`와 `.codex/skills/` 폴더를 썼다(아래 참고).
+`skills/atelier-ko/`(또는 `skills/atelier/`)를 쓰는 에이전트의 스킬 폴더에 복사한다. Claude Code라면 `~/.claude/skills/atelier-ko/`(사용자 전체에 쓰는 이 폴더는 해 보지 않았다 [미확인]. 시험에서는 프로젝트의 `.claude/skills/`를 썼다). Codex CLI와 Antigravity CLI는 설치 시험에서 프로젝트의 `.agents/skills/`와 `.codex/skills/` 폴더를 썼다(아래 참고).
 
 ### 어느 에이전트에 깔아야 하나
 
 **스킬은 의장 에이전트에만 있으면 된다.** 다른 회사는 `assets/`의 지시문으로 명령줄에서 부르므로(`references/cli-recipes.md`), Codex CLI나 Gemini CLI는 설치 없이 제작과 채점을 한다. 다른 에이전트를 의장으로 쓰고 싶다면, 에이전트마다 스킬을 읽는 폴더가 다르다는 점을 기억한다. 설치 시험에서는 두 스킬을 시험용 프로젝트의 `.claude/skills/`, `.agents/skills/`, `.codex/skills/` 세 폴더에 복사했고, Claude Code, Codex CLI, Antigravity CLI가 모두 두 스킬을 찾아 맞는 요청에 맞는 스킬을 골랐다. Codex CLI와 Antigravity CLI가 그중 어느 폴더에서 읽었는지는 출력에 나오지 않았다 [미확인]. Codex CLI는 스킬마다 두 번씩 보여 주었고, 그 전 시험에서 `.claude/skills/`에만 두었을 때는 하나도 찾지 못했다. 이 시험은 찾고 고르는 데까지였고, 세 도구 어디서도 처음부터 끝까지 돌려 보지는 않았다. 다른 에이전트는 문서에서 스킬 폴더를 확인하고, 그런 폴더가 없으면 지시 파일(`AGENTS.md`, `GEMINI.md`)에서 `SKILL.md`를 가리키게 한다 [미확인].
 
-포크해서 올린다면 위 명령의 `062-SIBI`를 내 계정으로, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `LICENSE`의 이름을 저작자로 적을 이름으로 바꾼다.
+포크해서 올린다면 위 명령과 `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`의 `062-SIBI`를 내 계정으로 바꾼다. `LICENSE`의 원래 저작권 줄은 MIT 라이선스 조건대로 그대로 두고, 원하면 그 아래에 내 줄을 더한다.
 
 ## 필요한 것
 
@@ -112,7 +116,7 @@ npx skills add 062-SIBI/atelier --skill atelier      # 영어
 - "코덱스랑 제미나이가 온보딩 화면을 각각 만들고 서로 채점하게 해."
 - "이건 L 작업이야. 완성 기준 회의부터 해."
 
-의장이 일의 크기를 정한다. L 작업이면 만들기 전에 두 번 묻는다. 먼저 개인 정보를 뺀 요약과 어느 외부 모델이 무엇을 보는지 승인받고, 그다음 브리프와 확정 채점표를 함께 승인받는다. 그 뒤 관문을 넘은 결과나 "최고 점수, 부족한 점, 선택지"를 가지고 돌아온다.
+L 작업이면 만들기 전에 두 번 묻는다. 먼저 개인 정보를 뺀 요약과 어느 외부 모델이 무엇을 보는지 승인받고, 그다음 브리프와 확정 채점표를 함께 승인받는다. 그 뒤 관문을 넘은 결과나 "최고 점수, 부족한 점, 선택지"를 가지고 돌아온다.
 
 ## 들어 있는 것
 
@@ -134,17 +138,17 @@ tests/                gate.py와 문서의 회귀 시험
 python3 skills/atelier-ko/scripts/gate.py examples/sample-scores.json
 python3 -m unittest discover -s tests
 ```
-윈도우에서는 `python3` 대신 `py`나 `python`을 쓴다.
+샘플 점수 파일은 일부러 미달하게 만들었다(작업 합계 7.80). 그래서 `gate.py`는 FAIL을 출력하고 1로 끝난다. 윈도우에서는 `python3` 대신 `py`나 `python`을 쓴다.
 
 ## 자주 묻는 것
 
-**비싸지 않나?** 이미 쓰는 구독만 쓴다. S·M은 거의 안 들고, L은 단계마다 모델 호출 2~3번 정도다. L이 주 5건쯤 넘으면 우선순위를 확인하도록 되어 있다.
+**비싸지 않나?** 이미 쓰는 구독만 쓴다. S·M은 거의 안 들고, L은 차수마다 제작자와 채점자를 각각 한 번 이상 부른다. 사용량은 재 보지 않았다. L이 주 5건쯤 넘으면 우선순위를 확인하도록 되어 있다.
 
 **Claude와 하나만 있으면?** `references/fallbacks.md`의 두 회사 방식으로 돈다. 한 회사뿐이면 L 결과는 관문 통과가 아니라 "참고 초안"으로 표시된다.
 
 **채점 모델이 누가 만든 건지 알 수 있나?** 가리기 단계를 거치면 훨씬 어려워지지만 불가능하지는 않다. 글버릇이나 코드 습관으로 제작자가 드러날 수 있다. 의장이 후보를 섞은 글자 이름(`A.md`, `B.md` …)으로 손수 복사하고, 대응은 비공개 메모에 적고, 모든 복사본을 `references/blinding-checklist.md`를 보며 읽는다. 서명처럼 쓴 제작자 이름, 작성자 줄, 경로, 날짜·시각, 티 나는 말투, 비공개 자료, 보이지 않는 문자, 파일 사이의 차이(형식, 줄바꿈, 바이트 순서 표시, 마지막 줄바꿈, 똑같은 복사본)를 본다. 의장이 흔적을 손으로 고치고, 복사본마다 원본과 `diff -u`로 비교하고, 원본과 다른 채점은 채점자가 닿지 못하게 한다. 가리기 스크립트는 없다. 예전 판에는 있었지만 검토마다 짐작이 흔적을 놓치는 새 경우가 나와서, 의장이 읽는 것을 확인으로 삼는다.
 
-**`gate.py`는 무엇을 확인하나?** 계산과 구조만 본다. 정확한 가중 합계, 8점 규칙, 필수 항목, 정해진 모양의 영문 이름, 그리고 적은 명단이 빠짐없는지(제작 회사 하나, 빠지지 않은 다른 회사마다 블라인드 점수, 열린 결함 해소). 한 회사의 두 이름을 구별하지 못하고, 점수가 가려진 채 매겨졌는지, 빠진 회사의 메모와 회사 확인 메모가 사실인지, 명단에서 뺀 회사가 정말 그 일을 못 하는지, 쓰기를 막고 돌릴 수 없는지도 모른다. 그것은 의장이 확인하고 실행 기록에 적는다.
+**`gate.py`는 무엇을 확인하나?** 계산과 구조만 본다. 정확한 가중 합계, 8점 규칙, 필수 항목, 정해진 모양의 영문 이름, 그리고 적은 명단이 빠짐없는지(제작 회사 하나, 빠지지 않은 다른 회사마다 블라인드 점수, 열린 결함 해소). 한 회사의 두 이름을 구별하지 못하고, 점수가 가려진 채 매겨졌는지, 빠진 회사의 메모와 회사 확인 메모가 사실인지, 명단에서 뺀 회사가 정말 그 일을 못 하는지, 쓰기를 막고 돌릴 수 없는지, 무효가 된 점수를 대신할 블라인드 점수가 그 뒤에 매겨졌는지도 모른다. 그것은 의장이 확인하고 실행 기록에 적는다.
 
 **실제 일에 써 봤나?** 그렇다. `references/case-studies.md`에 실패한 것과 그 이유까지 익명 실행 8건이 있다.
 
@@ -152,7 +156,7 @@ python3 -m unittest discover -s tests
 
 ## 시작
 
-아뜰리에는 2026년 말, 한 사람이 실제 프로젝트에서 Claude·Codex·Gemini를 함께 돌리며 만든 방식이다. 이 스킬의 바탕이 된 방식은 그것이 만들어진 프로젝트에서 먼저 자기 관문을 통과했다(방식 자체를 고친 수정안으로, 가장 낮은 공통 점수 8.29, 가장 낮은 작업 점수 8.09). 그 뒤 패키지가 스무 차례 스스로를 채점했다. 0.5.x부터 0.8.x까지는 통과하지 못했고, 0.9.0에서 가리기 스크립트를 빼고 의장이 읽는 점검표로 바꿨으며, 이 패키지 0.9.4가 20차에서 가장 낮은 공통 점수 8.10, 가장 낮은 작업 점수 8.15, 막는 결함 0으로 통과했다. 시험은 윈도우의 Git Bash(95개 통과)와 PowerShell(93개 통과, 2개 건너뜀)에서 돌렸다. 여기 있는 스킬 파일은 채점받은 그대로이고, 그 뒤 바뀐 것은 이 README, 저작자 이름, 변경 기록뿐이다. `CHANGELOG.md` 참고.
+아뜰리에는 2026년 말, 한 사람이 실제 프로젝트에서 Claude·Codex·Gemini를 함께 돌리며 만든 방식이다. 이 스킬의 바탕이 된 방식은 그것이 만들어진 프로젝트에서 자기 관문을 통과했다. 첫 버전이 가장 낮은 공통 점수 8.30, 가장 낮은 작업 점수 8.05로 통과했고, 나중에 더 작은 수정안이 8.29와 8.09로 통과했다(`references/case-studies.md`, C3). 그 뒤 패키지가 스무 차례 스스로를 채점했다. 0.9.4 전의 패키지는 모두 미달했고, 0.9.0에서 가리기 스크립트를 빼고 의장이 읽는 점검표로 바꿨으며, 이 패키지 0.9.4가 20차에서 가장 낮은 공통 점수 8.10, 가장 낮은 작업 점수 8.15, 막는 결함 0으로 통과했다. 저작자 이름을 채우기 전에 시험을 윈도우의 Git Bash(95개 통과)와 PowerShell(93개 통과, 2개 건너뜀)에서 돌렸다. 이렇게 공개하는 사본에서는 저작자 이름이 이미 채워져 있어서 시험 하나를 일부러 더 건너뛴다. Git Bash는 94개 통과, 1개 건너뜀, PowerShell은 92개 통과, 3개 건너뜀이다. 여기 있는 스킬 파일은 채점받은 그대로이고, 그 뒤 바뀐 것은 두 README, 저작자 이름, 변경 기록뿐이다. `CHANGELOG.md` 참고.
 
 ## 라이선스
 
