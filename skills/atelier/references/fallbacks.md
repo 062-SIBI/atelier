@@ -1,35 +1,54 @@
-# When a family drops out
+# When a family is missing
 
-A family counts as out when: its quota is spent, its subscription is gone, or its connection fails again after one retry. If one product of a company is out (for example the coding CLI) but you cannot call another product of the same company directly, treat the whole family as out.
+## Who is out
 
-A family whose tools can neither run without write access nor take pasted text in a session with file and shell tools off is not out: leave it off the roster for this job, write "write isolation unavailable" as its reason in the step 0 table, tell the user, and go on with the remaining families under the rules below.
+A family is **out** for a version when both are true:
 
-**Default:** carry on with the families you have. If it is a quota, note when it resets. Wait only if the user said in advance "wait for that model". Put `Fallback run: <missing family>, <cause and what was checked>, <family that covered>` at the top of the run log and of the proposal. Name families here, never models: the proposal carries no model names.
+- its quota is spent, its subscription is gone, or its connection fails again after one retry, and you have checked that;
+- it sent nothing for this version. A cut or void answer counts as sent (`scorecard.md`), so that family is not out for that version.
 
-**Mid-job:** keep candidates and scores already made. Drop a cut-off candidate. If only one candidate is left, a family that did not make it builds a new one. Whether a family is out is decided for each version: a family that is back before a later version is scored scores that version.
+A family that cannot be isolated is not out. Before building starts it is left off the roster; after that the run waits or stops (SKILL.md section 1).
+
+## What to do
+
+1. **Try its other lanes first**: its web chat, or an open-weight model it trained, on the user's computer. The approved plan must cover that lane, the data rule must allow the text, and the model there must be isolated and pass the entry check. Change lanes only when the lane is out or can no longer be isolated, never because of a score; a rescore uses the same model and lane as the first score. Say in the proposal that the family scored through a substitute lane.
+2. **No lane works**: go on with the others, except where SKILL.md step 5 says to wait. Note when a quota resets. Wait only if the user said so in advance. But if the missing family is the only one left to score, ask the user once whether to wait.
+3. **Label it**: put `Fallback run: <missing family>, <cause and what was checked>, <family that covered>` at the top of the run log and the proposal. Name families there, never models.
+4. **Mid-job**: keep finished candidates and valid scores, drop a cut-off candidate, and if one candidate is left, a family that did not make it builds a new one. If no other lane can build, follow "Only one family can build".
+5. **Next version**: out is decided for each version. A family that is back scores the next one. Its old score stays on record and never counts for a new version.
 
 ## Who covers what
 
-Use the table first for the roles it assigns (chair, merge, makers and the extra roles in the last column): the families it names follow the method's own source, so whenever a family it names for one of those roles is available, that family takes it. Another family from the step 0 inventory takes one of those roles only when the table leaves it open, for example when the family the table names is out too, and only if it can do the job. Scoring is not decided by this table: every roster family that did not make a version still scores it (step 0, `criteria-meeting.md`).
+This works for any set of companies. Fill the roles in this order and write the reason in the run log.
 
-| Missing | Chair and document merge | Code merge | L candidates | Other roles |
-|:-:|:-:|:-:|:-:|---|
-| Anthropic | OpenAI (Codex CLI session) | OpenAI | OpenAI and Google, one each | Each scores the other's candidate (every other roster family scores too) |
-| OpenAI | Anthropic | Anthropic | Anthropic and Google, one each | Briefs and copy: Anthropic |
-| Google | Anthropic | OpenAI | Anthropic and OpenAI, one each | Design review: Anthropic; red team: OpenAI |
+1. **Chair and document merge**: the family whose tool the user is talking to; if it is out, the backup chair.
+2. **Code merge**: a family with a coding tool that has a write sandbox. If several do, the one with the best record on similar jobs; with no record, pick before you see any candidate.
+3. **Makers**: different companies whose lane can deliver the whole candidate. Code needs the cli lane, or a local model with a write sandbox. With four or more families, keep at least one that makes nothing.
+4. **Everyone else** scores, proposes the rubric or does research.
+
+Scoring is not decided by these rules: every roster family that did not make a version scores it.
+
+**Backup chair.** A chair that has run out cannot explain the handover, so name the backup at Approval 1: another family whose tool can read local files. Give the user one line to paste into it: "Continue the atelier run in <folder>: read <path to SKILL.md> and the run log there." The backup is an outside AI too, so say what it will read and whether its account may train on it, and keep private text out of that folder. If no other tool can read local files, say that there is no backup.
 
 ## Two families
 
-- Each family builds one candidate (three-candidate jobs become two).
-- Each candidate is scored by the other family (Anthropic in a fresh session). With one scorer per candidate, skip the 2-point rescore rule.
-- The two candidates were scored by different scorers, so the totals are not directly comparable: start from the one with fewer blocking defects; if tied, the chair picks and writes why.
-- The merge is scored by the family that did not merge it. The gate is unchanged. Label the proposal **"single-family scoring"**. In the scores file for `gate.py`, the roster has the merging family as `maker`, the other as `scorer`, and each family that is out as `out` with its cause and what you checked (see `scorecard.md`), written only after that check was done. `gate.py` then labels the result single-family scoring.
+- Each builds one candidate and scores the other's, the chair's family in a fresh session. There is no 2-point rescore.
+- Start the merge from the candidate with fewer blocking defects. If tied, start from the one labelled A, because labels are drawn before any score.
+- The family that made the starting candidate also does the merge, in its own lane (in a chat, one more message to paste, and a full answer to bring back). The other family scores it. Otherwise the only scorer would be judging mostly its own text.
+- Before that, a fresh session of the merging family reviews the merge. Every blocking defect it finds goes to the scorer as an open defect (`same-family-review`).
+- Label the proposal "single-family scoring". The gate is unchanged.
+
+## Only one family can build
+
+For example one coding tool plus web chats on a code job. It builds the only candidate, and every other roster family scores it blind. Its blocking defects are fixed in step 5 (an instant fail follows step 4, item 6), and the result is scored as the merge, with that family as `maker`. If nothing had to be changed, the first scores stand. Label it "single candidate". The gate is unchanged.
 
 ## One family
 
-- S unchanged.
-- M: another top model of the same family reviews in a fresh session ("same-family review"). If none, the same model in a fresh session with no context ("same-model fresh review").
-- L: no independent competition or cross-scoring is possible, so nothing counts as passing the gate. Make it the M way and present it as **"reference draft (same-family review)"**. The user decides whether to use it or rerun when families return.
+Offer the free AIs in `free-ais.md` first: with one more company a real gate is possible. If the user would rather not:
+
+- **S** is unchanged.
+- **M**: another top model of the same family reviews in a fresh session ("same-family review"), or the same model with no context ("same-model fresh review").
+- **L** cannot pass the gate. Make it the M way and present it as a "reference draft (same-family review)". The user decides whether to use it or rerun later.
 
 ## None
 

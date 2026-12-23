@@ -22,7 +22,7 @@ task_scores: {<item>: }
 open_defects_checked: {<id>: fixed|refuted}
 weighted:
 task_weighted:
-blocking_defects:
+blocking_defects:   (write [] if there are none)
   - defect:
     fix:
 strength:

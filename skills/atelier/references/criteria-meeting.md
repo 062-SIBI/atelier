@@ -1,76 +1,73 @@
-# Step 0: Criteria meeting
+# Step 0: criteria meeting
 
-Decide how the result will be judged **before** anyone builds it. A rubric written after seeing the candidates bends toward one of them.
+Decide how the result will be judged **before** anyone builds it. A rubric written after seeing the candidates bends toward one of them. The order is: list and pick, look back, Approval 1, entry check, rubric rounds, Approval 2.
 
-## When
+## 1. List and pick the team
 
-At the start of every L job, before step 1.
+1. **Ask the user once**: "Which AIs can you use: paid, free, and installed on this computer?" Do not assume any company. Look through `free-ais.md` for free ones they may have forgotten and offer those once.
+2. **List every model** each family offers there today, from the tool's settings, model menu or `--help`. This is a local listing: it sends no job content, and all listings go in one local request.
+3. **Fill in the table** below, one row per model.
+4. **Weigh each AI for this job**: what it is good at, whether it brings another company's eye, how much text it can read, its lane, the data rule, the limits it has left, and how much pasting it costs the user. Use the run log and the provider's page; mark a guess as a guess. AIs that make pictures, video or sound, or that search, are candidates for the part they do well.
+5. **Pick the team**, from two companies up to all of them. Add an AI when it would build something different, catch what the others miss or do one part better; stop when another would add only waiting or pasting. If in doubt about a subscription the user pays for, include it.
+6. **Give each a role**: chair, maker, scorer, reviewer (hunts defects in its own company's work, or from off the roster) or research (facts, pictures, other parts), with a one-line reason. Fill chair, merger and makers in the order of `fallbacks.md`, "Who covers what", even when nobody is missing. No role also needs a reason: "considered, not chosen: adds four pastes and no new skill for a one-page note", quota spent, cannot do this kind of job, the maker's own family, a newer model covers it. "It scores low", "it is strict" and "not needed" are not reasons.
+7. **Check the company** for every family: which company trained the model, and how you know (the provider's model page, the tool's about screen). The scores file uses a listed id or `other-<slug>` with that note (`scorecard.md`).
 
-## 0. Model inventory and roster (chair)
+Who is on the roster, who may be left off it and when it freezes is in SKILL.md section 1. Keep the table in the run log only, never in briefs or scorer packets.
 
-The point of the method is to use every subscription and AI the user already has. This step makes that concrete.
+| Family (company id) | Model | Lane | Paid or free | May train on the text | What it adds to this job | Role, or "not chosen" | Reason | How the company was checked |
+|---|---|---|---|---|---|---|---|---|
+| | | cli / chat / local | | on / off / not checked | | | | |
 
-- For each family, list every model the user can use under their current subscriptions. Read it from each tool's settings, model menu or `--help` on the user's computer. This is a local listing, not a prompt: it sends no job content, and all listings go in one local request.
-- Give every family, and every model in it, a role for this job: maker, scorer, reviewer (same-family defect hunting), research (facts, references, edge cases) or chair, each with a one-line reason. A model or family with no role needs a written reason: its quota is spent, it cannot do this kind of job (for example a model with no file access asked to edit code), it is the maker's family so it cannot score, or a newer model of the same family covers it. "Not needed" is not a reason.
-- The roster in the scores file lists every family in this table that has a model able to read and score this kind of item. A family with no such model (it cannot do this kind of job), or one that cannot be run with write isolation (SKILL.md section 1), is left off the roster, with that reason written in this table; it is not marked out, because out has only the three causes below. Whether a family left off really cannot do the job, or really cannot be run with write isolation, is your check, not the script's.
-- Every family on the roster that did not make a version scores that version unless it is out for an allowed cause (quota, subscription ended, connection failed after one retry; see `fallbacks.md`). Being slow, expensive or likely to score low is not a cause.
-- Each family's tool chooses its own models within that list in its first approved call, newest top model first. Do not switch models silently; if the intended one is missing, tell the user.
-- Write down which company trained each model and how you checked (the provider's model page, the tool's about screen). An app or reseller that serves another lab's model does not make a new family: the family is the company that trained the model. Record this for every family, a listed company as well as `other-<slug>`. In the scores file each family is a listed id or `other-<slug>`; `other-<slug>` must carry that note as `company_check`, and a listed id may (`scorecard.md`). The gate script cannot tell two names for one company apart; this note is the check.
-- A model from the maker's or merger's own family may hunt for defects, but its scores never count toward the gate. Any blocking defect it reports with a fix goes into the scores file as an open defect and stays open until a blind scorer from another family confirms it fixed or refutes it.
-- Put the table in the run log only, never in briefs or scorer packets.
+"Off" means the user looked at the setting. "Not checked" counts as on.
 
-| Family (company id) | Model | Role | Reason | How the company was checked |
-|---|---|---|---|---|
-| | | | | |
+The chair is usually the family the user is chatting with, because it can read past logs and talk to the user. Its decisions never override the approval rules.
 
-## 1. Look back first (chair)
+## 2. Look back
 
-- Find how similar past work in the same project was built and judged: earlier briefs, rubrics, scores, what failed late.
-- If past conversation logs exist and you can read them, read them yourself. Ask the user to open something only when you cannot.
-- Carry over earlier references and lessons. If nothing exists, treat it as a new kind of task.
-- Optionally add public references (well-regarded examples, standards). Search with no names, private details or real figures in the query.
-- Stop looking when you can name at least one prior example or public reference per rubric item you expect, or after one pass finds nothing new.
+- Find how similar past work was built and judged: earlier briefs, rubrics, scores, what failed late. Read past logs yourself, after asking if they may hold private text.
+- Optionally add public references. Search with no names, private details or real figures.
+- Stop when you can name one prior example or public reference per rubric item you expect, or after one pass finds nothing new.
 
-## 2. Approval before the meeting
+## 3. Approval 1: the call plan
 
-Show the user a short meeting summary with names and private details removed, plus the external-AI plan for the whole job (which AI sees which text: criteria proposals, the final rubric, the brief, blinded candidates, the merge, fix checks, any same-family defect review and any allowed rescore). Do not call any external AI until the user approves this plan. Keep this approval separate from the approval of the brief and final rubric in section 5: that one comes after the meeting, and building starts only after it.
+Show the whole candidate list first, so the user can add or drop an AI. Then show a summary with names and private details removed, and this plan for the whole job:
 
-## 3. Round 1: separate proposals
+- which family sees which text, in which role and lane: the entry-check text, rubric proposals, the final rubric, the brief, blinded candidates, the merge, fix checks, and any same-family review, off-roster review or rescore;
+- which accounts are free or may train on the text, which chats have no switch for web search (a search company may then see parts of the text), and any cost;
+- the backup lane each family may use, and what each AI does instead if it fails the entry check;
+- repeats: up to two per scorer and version if an answer is void (`scorecard.md`);
+- how many messages the user will paste by hand;
+- the backup chair (`fallbacks.md`).
 
-Each family proposes, on its own and without seeing the others:
-- gate conditions (pass/fail),
-- 1 to 3 task-specific items with weights summing to 100, an "8 looks like" line and how to check it.
+Call no external AI before the user says yes.
 
-The five common items in `scorecard.md` always stay. If the proposals already agree, skip round 2.
+## 4. Entry check
 
-## 4. Round 2: blind merge
+This tests, the same way for every family on the roster, whether it can read and score this kind of item. The chair's own family takes it too.
 
-- The chair strips names, shuffles the proposals and shows them to every family.
-- Adopt only what two or more proposals share.
-- Keep splits as named issues.
+1. **Write one made-up text**, about as long as the real packet and of the same kind, with no real facts, a short rubric and two planted blocking defects: a missing must-have, and two statements that contradict each other, one near the start and one near the end.
+2. **Send every family the same words**, through the lane, model and kind of chat it will use for the job, with check lines (`chat-relay.md`) and in as many parts as the real packet.
+3. **It passes** if the answer counts by the rules in `scorecard.md` and names both planted defects.
+4. **One retry.** After a second failure the family is left off the roster with the reason "failed the entry check: <which part>", and does only what the approved plan gives it for that case. It cannot make a candidate or a merge. If it is the chair's own family, it still chairs, and another roster family merges. Tell the user and count the roster again; adding another AI needs a new approval and its own check. The scores given in this check are never a reason to change the team.
 
-**If they still split** (no shared task item, or weights or "8 looks like" differ): the chair drafts 1 to 3 items with weights summing to 100, preferring anything two proposals matched, and records why. The issues go to the user with the final rubric.
+A family that passed before with the same model, lane and kind of job, on a text at least as long in at least as many parts, need not repeat it; name that run in the run log. Keep every raw answer there.
 
-## 5. The final rubric
+A limit or a lost connection is not a failed check: the family stays on the roster as `out` for that cause and takes the check before its first score. If it then fails twice after building started, it stays on the roster (SKILL.md section 1): try another approved lane of that company, or stop and report.
 
-- **(a) Gates:** pass/fail conditions.
-- **(b) Common score:** the five items in `scorecard.md`, unchanged.
-- **(c) Task score:** 1 to 3 items, weights summing to 100, each with "8 looks like" and how to check it.
+The check shows that an AI can follow the packet, not that its judgement is good.
 
-Pass = every gate, common weighted score ≥ 8.0 **and** task weighted score ≥ 8.0 from **each** scorer from another family, every item ≥ 7, zero blocking defects.
+## 5. Rubric rounds
 
-Task items are required for L.
+Every roster family takes part, and any other AI to which the approved plan gives this role.
 
-**Approval 2:** the user approves the brief and the final rubric together. Building starts only after this approval.
+- **Round 1.** Each one proposes, without seeing the others, pass/fail gates and 1 to 3 task items with weights summing to 100, an "8 looks like" line and how to check each. If they agree, skip round 2.
+- **Round 2.** Strip names, shuffle and show the proposals to every family. Adopt only what two or more share. Keep splits as named issues.
+- **Still split** (no shared item, or different weights or criteria): draft 1 to 3 task items yourself, preferring what two proposals matched, record why and show the issues to the user with the final rubric.
 
-**Evidence split:** gates and scores use evidence an AI can check in advance. Things only the user can feel by using it go into a separate "please try this" list after the proposal.
+The final rubric has three parts: **gates** (pass/fail), the **five common items** in `scorecard.md`, unchanged, and the **task items**. Name gates and items in lowercase with hyphens, so the rubric and the scores file match.
 
-## 6. Changing the rubric mid-job
+## 6. AIs that are not on the roster
 
-Needs the user's re-approval. Rescore everything already scored under the new rubric. Record the reason and the before/after.
+Send an AI off the roster nothing, not even public text, unless the approved plan names that AI, this role and this material. With that approval it may do research, propose the rubric, or read a blinded version for blocking defects, if the data rule allows the text and it is isolated.
 
-## 7. Who chairs
-
-The family that can read past logs and talk to the user, usually the one the user is chatting with. If that family drops out, see `fallbacks.md`.
-
-Chair decisions on direction never override the approval rules (rubric changes, external sends, running things on the user's machine).
+Its scores are not entered. Collect such reviews, and any same-family review, before the packet goes to the counted scorers, so that each blocking defect with a fix is in that packet as an open defect (`off-roster-review` or `same-family-review`). If the app hides whose model answered, write `other-unknown` in `from`.

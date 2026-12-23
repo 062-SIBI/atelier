@@ -19,7 +19,8 @@ EN = ROOT / "skills" / "atelier"
 KO = ROOT / "skills" / "atelier-ko"
 GATE = EN / "scripts" / "gate.py"
 SAMPLE = ROOT / "examples" / "sample-scores.json"
-VERSION = "0.9.4"
+MANY = ROOT / "examples" / "sample-scores-many.json"
+VERSION = "0.11.1"
 
 
 def run(script, *args, cwd=None):
@@ -331,12 +332,10 @@ class GateRosterTests(GateCase):
         self.assertEqual(set(gate.CAUSES), {"quota", "subscription-ended", "connection-failed"})
         self.assertIn("able to read and score this kind", flat(gate.__doc__))
         self.assertIn("whether a family left off the roster really cannot do the job", flat(gate.__doc__))
-        for path in (EN / "SKILL.md", EN / "references" / "scorecard.md", EN / "references" / "criteria-meeting.md"):
-            self.assertIn("able to read and score this kind of item", read(path), path)
+        self.assertIn("able to read and score this kind of item", read(EN / "SKILL.md"))
         for path in (EN / "SKILL.md", EN / "references" / "scorecard.md", ROOT / "README.md"):
             self.assertIn("whether a family left off the roster really cannot do the job", flat(read(path)), path)
-        for path in (KO / "SKILL.md", KO / "references" / "scorecard.md", KO / "references" / "criteria-meeting.md"):
-            self.assertIn("이런 항목을 읽고 채점할 수 있는 모델", read(path), path)
+        self.assertIn("이런 항목을 읽고 채점할 수 있는 모델", read(KO / "SKILL.md"))
         for path in (KO / "SKILL.md", KO / "references" / "scorecard.md", ROOT / "README.ko.md"):
             self.assertIn("명단에서 뺀 회사가 정말 그 일을 못 하는지", read(path), path)
 
@@ -492,7 +491,7 @@ class GateVoidAndOpenDefectTests(GateCase):
     def test_void_then_blind_passes(self):
         data = passing()
         data["void_scores"] = ["openai"]
-        self.code(data, 0, "openai: a score that was not blind was set aside")
+        self.code(data, 0, "openai: a score that was not blind or came back cut was set aside")
 
     def test_open_defect_shape(self):
         base = {"id": "od1", "from": "google", "source": "non-blind-score", "defect": "x"}
@@ -685,20 +684,41 @@ class DocTests(unittest.TestCase):
         self.assertNotIn("실행 기록 한 줄", ko_line)
         self.assertIn("회사", ko_line)
 
-    def test_r11_4_fallback_table_comes_first(self):
-        for path, first, gap in ((EN / "references" / "fallbacks.md", "Use the table first",
-                                  "only when the table leaves it open"),
-                                 (KO / "references" / "fallbacks.md", "표를 먼저 따른다",
-                                  "표가 비워 두는 역할")):
+    def test_r11_4_cover_rules_and_scoring(self):
+        # 0.10.0 replaced the three-company table with rules for any set of companies: the table could
+        # name another chair than the tool the user is talking to.
+        for path in (EN / "references" / "fallbacks.md", EN / "SKILL.md", KO / "references" / "fallbacks.md",
+                     KO / "SKILL.md"):
             text = read(path)
-            self.assertIn(first, text, path)
-            self.assertIn(gap, text, path)
-            self.assertNotIn("any other family in the step 0 inventory that can do the job takes", text)
-        # The table never stops a roster family from scoring.
-        self.assertIn("Scoring is not decided by this table", read(EN / "references" / "fallbacks.md"))
-        self.assertIn("채점은 이 표로 정하지 않는다", read(KO / "references" / "fallbacks.md"))
-        self.assertIn("Every other roster family still scores", read(EN / "SKILL.md"))
-        self.assertIn("명단의 나머지 회사는 그래도 모두 채점한다", read(KO / "SKILL.md"))
+            self.assertNotRegex(text, r"\| (Missing|\ube60\uc9c4 \ud68c\uc0ac) \|", path)
+            self.assertNotIn("Anthropic + Google", text, path)
+        # The cover rules never stop a roster family from scoring.
+        self.assertIn("Scoring is not decided by these rules", read(EN / "references" / "fallbacks.md"))
+        self.assertIn("채점은 이 규칙으로 정하지 않는다", read(KO / "references" / "fallbacks.md"))
+
+    def test_every_ai_is_considered_before_the_team_is_picked(self):
+        for rel in ("SKILL.md", "references/criteria-meeting.md"):
+            en, ko = read(EN / rel), read(KO / rel)
+            self.assertIn("considered, not chosen", en, rel)
+            self.assertIn("검토했지만 이번에는 고르지 않음", ko, rel)
+            self.assertIn("from two companies up to all of them", en, rel)
+            self.assertIn("두 회사부터 전부까지", ko, rel)
+            self.assertIn("scores low", en, rel)
+            self.assertIn("점수를 짜게 준다", ko, rel)
+        self.assertIn("Show the user the whole candidate list", read(EN / "SKILL.md"))
+        self.assertIn("후보 목록 전체", read(KO / "SKILL.md"))
+
+    def test_one_builder_and_no_command_line_have_a_path(self):
+        for f in ("SKILL.md", "references/fallbacks.md"):
+            self.assertIn("single candidate", read(EN / f), f)
+            self.assertIn("후보 하나\"라고 표시한다", read(KO / f), f)
+        self.assertIn("## When the chair itself has no command line", read(EN / "references" / "chat-relay.md"))
+        self.assertIn("## 의장에게 명령줄이 없을 때", read(KO / "references" / "chat-relay.md"))
+
+    def test_cut_text_is_looked_for_at_both_ends(self):
+        for f in ("references/chat-relay.md", "references/criteria-meeting.md"):
+            self.assertIn("check line", read(EN / f), f)
+            self.assertIn("확인 줄", read(KO / f), f)
 
 
 class R15Tests(unittest.TestCase):
@@ -731,9 +751,9 @@ class R15Tests(unittest.TestCase):
     def test_a1_no_write_isolation_means_no_run(self):
         en, ko = read(EN / "SKILL.md"), read(KO / "SKILL.md")
         self.assertIn("If a tool has no mode that blocks writes, do not run it on files", en)
-        self.assertIn("If neither is possible, do not run that family. It is not out: leave it off the roster", en)
+        self.assertIn("no lane of it can be isolated", en)
         self.assertIn("쓰기를 막는 모드가 없는 도구는 파일 위에서 돌리지 않는다", ko)
-        self.assertIn("둘 다 안 되면 그 회사는 돌리지 않는다", ko)
+        self.assertIn("격리할 수 있는 길이 하나도 없다", ko)
         for text in (en, ko, read(EN / "references" / "cli-recipes.md"), read(KO / "references" / "cli-recipes.md")):
             self.assertNotIn("git status", text)
         self.assertNotIn("otherwise run them in an empty folder", en)
@@ -744,12 +764,8 @@ class R15Tests(unittest.TestCase):
             self.assertNotIn("check after the run that nothing outside the folder changed", read(path), path)
         for path in (KO / "references" / "cli-recipes.md", KO / "SKILL.md"):
             self.assertNotIn("폴더 밖이 바뀌지 않았는지 확인", read(path), path)
-        for path in (EN / "SKILL.md", EN / "references" / "fallbacks.md"):
-            self.assertIn("write isolation unavailable", read(path), path)
-        for path in (KO / "SKILL.md", KO / "references" / "fallbacks.md"):
-            self.assertIn("쓰기 분리 불가", read(path), path)
-        self.assertIn("cannot be run with write isolation", read(EN / "references" / "scorecard.md"))
-        self.assertIn("쓰기를 막고 돌릴 수 없는 회사", read(KO / "references" / "scorecard.md"))
+        self.assertIn("A family that cannot be isolated is not out", read(EN / "references" / "fallbacks.md"))
+        self.assertIn("격리할 수 없는 회사는 빠진 회사가 아니다", read(KO / "references" / "fallbacks.md"))
         self.assertNotIn("Prefer a planning", read(EN / "references" / "cli-recipes.md"))
         self.assertIn("do not create, change or delete any file", read(EN / "assets" / "scorer-prompt.md"))
         self.assertIn("파일을 만들거나 바꾸거나 지우지 마라", read(KO / "assets" / "scorer-prompt.md"))
@@ -772,11 +788,11 @@ class R15Tests(unittest.TestCase):
         self.assertIn("`ln`, 바로가기, 심볼릭 링크는 쓰지 않는다", ko)
         self.assertIn("링크 수가 1", ko)
         self.assertIn("cmp <packet>/A.md <packet>/B.md", en)
-        self.assertIn("cmp <꾸러미>/A.md <꾸러미>/B.md", ko)
+        self.assertIn("cmp <묶음>/A.md <묶음>/B.md", ko)
         self.assertIn("diff -u cand_x.md <packet>/A.md", en)
-        self.assertIn("diff -u cand_x.md <꾸러미>/A.md", ko)
+        self.assertIn("diff -u cand_x.md <묶음>/A.md", ko)
         self.assertIn("outside every packet folder", en)
-        self.assertIn("어느 꾸러미 폴더에도 두지 않는다", ko)
+        self.assertIn("어느 묶음 폴더에도 두지 않는다", ko)
         for text in (en, read(EN / "SKILL.md")):
             self.assertIn("stops writes, not reads", text)
         for text in (ko, read(KO / "SKILL.md")):
@@ -802,7 +818,7 @@ class R15Tests(unittest.TestCase):
         self.assertIn("테스트와 체크리스트가 놓칠 실패 상황을 먼저 적고, 그것을 막도록 설계하라.",
                       read(KO / "assets" / "brief-template.md"))
         self.assertIn("in a counted entry, a gate missing", read(EN / "references" / "scorecard.md"))
-        self.assertIn("세는 항목에 빠진 관문은 탈락", read(KO / "references" / "scorecard.md"))
+        self.assertIn("집계하는 항목에 빠진 관문은 탈락", read(KO / "references" / "scorecard.md"))
         self.assertIn("check each copy against its source", read(EN / "SKILL.md"))
         self.assertIn("복사본마다 원본과 비교", read(KO / "SKILL.md"))
 
@@ -835,10 +851,6 @@ class R13NoteTests(unittest.TestCase):
         self.assertIn("leave `deciding_check` out of the scores file", read(EN / "references" / "scorecard.md"))
         self.assertIn("`deciding_check`를 적지 않고", read(KO / "references" / "scorecard.md"))
 
-    def test_step_0_item_1_is_split_into_points(self):
-        self.assertIn("   - **List.**", read(EN / "SKILL.md"))
-        self.assertIn("   - **꼽기.**", read(KO / "SKILL.md"))
-
 
 class R12NoteTests(GateCase):
     """Round 12 notes."""
@@ -856,9 +868,9 @@ class R12NoteTests(GateCase):
             self.assertIn("Offer the rescore to both families of that pair", read(path), path)
         for path in (KO / "SKILL.md", KO / "references" / "scorecard.md"):
             self.assertIn("재채점 기회는 그 두 회사 모두에게 주고", read(path), path)
-        self.assertIn("longer than 300 characters or shorter than three letters or digits",
+        self.assertIn("one line, 300 characters at most, three letters or digits at least",
                       read(EN / "references" / "scorecard.md"))
-        self.assertIn("300자를 넘거나", read(KO / "references" / "scorecard.md"))
+        self.assertIn("한 줄, 300자 이하, 글자나 숫자 셋 이상", read(KO / "references" / "scorecard.md"))
         self.assertNotIn("stray write touches nothing", read(EN / "references" / "cli-recipes.md"))
         self.assertIn("That folder is not a sandbox", read(EN / "references" / "cli-recipes.md"))
         self.assertIn("그 폴더는 샌드박스가 아니다", read(KO / "references" / "cli-recipes.md"))
@@ -932,7 +944,7 @@ class PackageTests(unittest.TestCase):
     def test_docs_state_what_scripts_do_not_check(self):
         en = read(EN / "references" / "scorecard.md")
         ko = read(KO / "references" / "scorecard.md")
-        for phrase in ("not entered", "other-<slug>", "company_check", "open_defects", "void_scores", "roster"):
+        for phrase in ("other-<slug>", "company_check", "open_defects", "void_scores", "roster"):
             self.assertIn(phrase, en)
             self.assertIn(phrase, ko)
         self.assertIn("Blinding has no script", read(EN / "SKILL.md"))
@@ -1031,7 +1043,7 @@ class R16Tests(unittest.TestCase):
         for path in (KO / "references" / "blinding-checklist.md", KO / "references" / "cli-recipes.md"):
             text = read(path)
             self.assertIn("가린 뒤 같은 글이 된", text, path)
-            self.assertIn("두 글자를 그대로 두고 계속한다", text, path)
+            self.assertIn("두 라벨을 그대로 두고 계속한다", text, path)
             self.assertNotIn("다르다고 알려 줘야", text, path)
             self.assertNotIn("두 글자에 같은 후보가 들어 있", text, path)
         self.assertNotIn("no two labels hold the same candidate", read(EN / "SKILL.md"))
@@ -1093,7 +1105,7 @@ class R17Tests(unittest.TestCase):
 
     def test_refutations_kept_out_of_scores_file(self):
         for folder, word in ((EN, "run log"), (KO, "실행 기록")):
-            for rel in ("assets/scorer-prompt.md", "references/scorecard.md", "SKILL.md"):
+            for rel in ("assets/scorer-prompt.md", "references/scorecard.md"):
                 text = read(folder / rel)
                 line = [l for l in text.splitlines() if l.lstrip().startswith("refutations:")]
                 self.assertTrue(line, (folder, rel))
@@ -1136,7 +1148,7 @@ class R18Tests(unittest.TestCase):
 
     def test_refutations_examples_are_quoted(self):
         for folder in (EN, KO):
-            for rel in ("SKILL.md", "references/scorecard.md"):
+            for rel in ("references/scorecard.md",):
                 line = [l for l in read(folder / rel).splitlines() if l.lstrip().startswith("refutations:")][0]
                 self.assertTrue(line.split("refutations:", 1)[1].lstrip().startswith('"'), (folder, rel))
 
@@ -1152,6 +1164,378 @@ class R18Tests(unittest.TestCase):
         self.assertIn("replacement blind score was made after the void one.", read(GATE))
         for path in (ROOT / "README.md", ROOT / "README.ko.md"):
             self.assertIn(VERSION, read(path), path)
+
+
+class AnyCompanyTests(GateCase):
+    """0.10.0: any company, free plans and local models."""
+
+    def many(self):
+        return json.loads(read(MANY))
+
+    def test_five_company_sample_passes_and_matches_the_example(self):
+        res = run(GATE, MANY)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn("lowest common: 8.12, lowest task: 8.00", res.stdout)
+        self.assertIn("8.12 common and 8.00 task", read(ROOT / "examples" / "worked-example.md"))
+
+    def test_lowest_of_many_scorers_decides(self):
+        for i in range(4):
+            data = self.many()
+            data["scorers"][i]["task_scores"]["brand-fit"] = 7
+            data["scorers"][i]["task_scores"]["clarity-of-offer"] = 8
+            self.code(data, 1, "task weighted")
+
+    def test_every_listed_company_can_be_on_one_roster(self):
+        gate = load(GATE)
+        data = self.many()
+        data.pop("open_defects")
+        base = data["scorers"][0]
+        base.pop("open_defects_checked")
+        ids = [c for c in gate.KNOWN_COMPANIES if c != "anthropic"] + ["other-reka"]
+        data["roster"] = [{"family": "anthropic", "role": "maker"}] + [
+            dict({"family": c, "role": "scorer"},
+                 **({"company_check": "model page names the lab"} if c.startswith("other-") else {})) for c in ids]
+        data["scorers"] = [dict(copy(base), family=c) for c in ids]
+        self.code(data, 0)
+        data["scorers"].pop()
+        self.code(data, 1, "scorer family 'other-reka' has no blind score")
+
+    def test_off_roster_defect_needs_a_counted_scorer(self):
+        data = self.many()
+        for s in data["scorers"]:
+            s.pop("open_defects_checked", None)
+        self.code(data, 1, "open defect od1 (earlier-version from mistral) has not been checked")
+        data["open_defects"][0]["source"] = "off-roster-review"
+        self.code(data, 1, "open defect od1 (off-roster-review from mistral) has not been checked")
+        data["scorers"][2]["open_defects_checked"] = {"od1": "refuted"}
+        self.code(data, 0, "refuted per xai")
+
+    def test_off_roster_source_is_only_for_families_off_the_roster(self):
+        for fam in ("anthropic", "openai"):
+            data = self.many()
+            data["open_defects"][0].update({"from": fam, "source": "off-roster-review"})
+            self.code(data, 2, "is in the roster, so this is not an off-roster review")
+        for source in ("same-family-review", "non-blind-score"):
+            data = self.many()
+            data["open_defects"][0]["source"] = source
+            self.code(data, 2, "is not in the roster")
+        data = self.many()
+        data["open_defects"][0]["from"] = "le-chat"
+        self.code(data, 2, "is not a listed company id")
+
+    def test_new_references_exist_are_named_and_carry_the_rules(self):
+        words = {EN: {"references/free-ais.md": ("2026-12-23", "Data rule", "willing to publish", "Do not count these as a new company"),
+                      "references/chat-relay.md": ("Never script a web chat", "last sentence", "isolated"),
+                      "references/criteria-meeting.md": ("## 4. Entry check", "off-roster-review", "two planted blocking defects"),
+                      "references/scorecard.md": ("off-roster-review",),
+                      "references/fallbacks.md": ("any set of companies", "other lanes first")},
+                 KO: {"references/free-ais.md": ("2026-12-23", "자료 규칙", "공개해도 괜찮은 글", "새 회사로 세지 않는 것"),
+                      "references/chat-relay.md": ("자동으로 돌리지 않고", "마지막 문장", "격리"),
+                      "references/criteria-meeting.md": ("## 4. 사전 점검", "off-roster-review", "막는 결함 두 개"),
+                      "references/scorecard.md": ("off-roster-review",),
+                      "references/fallbacks.md": ("어떤 회사들로 하든", "다른 길을 먼저")}}
+        for folder, files in words.items():
+            skill = read(folder / "SKILL.md")
+            for rel in ("references/free-ais.md", "references/chat-relay.md"):
+                self.assertIn(rel, skill, folder)
+            for lane in ("**cli**", "**chat**", "**local**"):
+                self.assertIn(lane, skill, folder)
+            for rel, need in files.items():
+                text = read(folder / rel)
+                for w in need:
+                    self.assertIn(w, text, (folder, rel, w))
+
+    def test_free_list_is_the_same_in_both_languages(self):
+        links = [sorted(re.findall(r"\]\((https://[^)]+)\)", read(f / "references" / "free-ais.md"))) for f in (EN, KO)]
+        self.assertEqual(links[0], links[1])
+        rows = [len(re.findall(r"^\| \[", read(f / "references" / "free-ais.md"), re.M)) for f in (EN, KO)]
+        self.assertEqual(rows[0], rows[1])
+        gate = load(GATE)
+        for fam in re.findall(r"^\| \[[^|]+\| `([^`]+)`", read(EN / "references" / "free-ais.md"), re.M):
+            self.assertEqual(gate.family_id(fam, "free-ais"), fam)
+
+
+class R27Tests(GateCase):
+    """Round 27: the five blocking defects found in 0.10.0."""
+
+    def docs(self, rel):
+        return read(EN / rel), read(KO / rel)
+
+    def test_cut_answer_cannot_become_out(self):
+        for rel, a, b in (("references/scorecard.md", "not even a cut or void answer", "잘렸거나 무효인 답조차 내지 않은"),
+                          ("references/fallbacks.md", "is not out for that version", "그 버전에서 빠진 회사가 아니다")):
+            en, ko = self.docs(rel)
+            self.assertIn(a, en, rel)
+            self.assertIn(b, ko, rel)
+        data = json.loads(read(ROOT / "examples" / "sample-scores.json"))
+        data["void_scores"] = ["google"]
+        data["scorers"] = [s for s in data["scorers"] if s["family"] != "google"]
+        self.code(data, 1, "google")
+        for r in data["roster"]:
+            if r["family"] == "google":
+                r.update(role="out", cause="quota", checked="limit message after the answer was cut")
+        self.code(data, 2, "sent a score for this version, so it is not out for it")
+
+    def test_example_shows_entry_check_after_approval_1(self):
+        text = read(ROOT / "examples" / "worked-example.md")
+        second = text[text.index("## The same job with one paid AI"):]
+        table = second[:second.index("- **Data rule:**")]
+        for outcome in ("passed", "failed"):
+            self.assertNotIn(outcome, table)
+        self.assertEqual(table.count("| to do |"), 6)
+        self.assertLess(second.index("**Approval 1** shows"), second.index("**Entry check, after the owner approves"))
+        first = text[:text.index("## Steps 1 to 3")]
+        self.assertIn("will see the entry-check text", first)
+        self.assertLess(first.index("**Approval 1 (before"), first.index("**Entry check (after Approval 1"))
+
+    def test_free_list_carries_the_exceptions(self):
+        en, ko = self.docs("references/free-ais.md")
+        for w in ("flagged for safety review", "Switzerland and the UK", "active billing", "treat training as on"):
+            self.assertIn(w, en)
+        for w in ("안전 검토로 표시된 대화", "스위스, 영국", "결제가 켜진 Cloud 프로젝트", "학습이 켜진 것으로 본다"):
+            self.assertIn(w, ko)
+
+    def test_hidden_company_cannot_be_on_the_roster(self):
+        data = json.loads(read(MANY))
+        for r in data["roster"]:
+            if r["family"] == "other-upstage":
+                r["family"] = "other-unknown"
+        for s in data["scorers"]:
+            if s["family"] == "other-upstage":
+                s["family"] = "other-unknown"
+        self.code(data, 2, "whose company is hidden cannot be on the roster")
+        data = json.loads(read(MANY))
+        data["open_defects"][0]["from"] = "other-unknown"
+        self.code(data, 0)
+
+    def test_every_tier_names_the_ais_considered(self):
+        en, ko = self.docs("SKILL.md")
+        self.assertIn("The list of AIs comes first in every tier", en)
+        self.assertIn("어느 등급이든 쓸 수 있는 AI 목록부터 본다", ko)
+
+
+class R29Tests(GateCase):
+    """Round 29: the two blocking defects found in 0.10.2."""
+
+    def docs(self, rel):
+        return read(EN / rel), read(KO / rel)
+
+    def many(self):
+        return json.loads(MANY.read_text(encoding="utf-8"))
+
+    def test_the_gate_takes_a_cut_review_only_as_open_defects(self):
+        # What the old text led to: the reviewer in void_scores stops the run with an input error.
+        for fam in ("mistral", "anthropic"):
+            data = self.many()
+            data["void_scores"] = [fam]
+            self.code(data, 2, "void_scores: " + fam)
+        # What the text says now: the defects a cut review named, under the review's own source.
+        for fam, source in (("mistral", "off-roster-review"), ("anthropic", "same-family-review")):
+            data = self.many()
+            data["open_defects"].append({"id": "od2", "from": fam, "source": source,
+                                         "defect": "named before the review was cut", "fix": "one sentence"})
+            self.code(data, 1, "od2")
+            data["scorers"][0]["open_defects_checked"]["od2"] = "fixed"
+            self.code(data, 0, "PASS")
+
+    def test_every_local_model_call_names_this_computer(self):
+        calls = 0
+        for folder in (EN, KO):
+            for f in sorted(folder.rglob("*.md")):
+                for block in re.findall(r"```.*?```", read(f), re.S):
+                    for line in block.splitlines():
+                        if re.search(r"\bollama (serve|run)\b", line):
+                            calls += 1
+                            self.assertTrue(line.startswith("OLLAMA_HOST=127.0.0.1:11434 "), (f, line))
+        self.assertEqual(calls, 6)
+        for text in self.docs("references/cli-recipes.md"):
+            self.assertIn("`Ollama cloud disabled: true`", text)
+
+    def test_carried_and_fix_check_defects_can_be_entered(self):
+        # xai's void score, or openai's fix check, on merge-v1 named a defect; merge-v2 has to answer it.
+        for fam in ("xai", "openai", "anthropic", "mistral", "other-unknown"):
+            for source in ("earlier-version", "fix-check"):
+                if source == "fix-check" and fam in ("anthropic", "other-unknown"):
+                    data = self.many()
+                    data["open_defects"][0].update({"from": fam, "source": source})
+                    self.code(data, 2, "a fix check comes from a named family other than the maker")
+                    continue
+                data = self.many()
+                data["open_defects"].append({"id": "od2", "from": fam, "source": source,
+                                             "defect": "raised on merge-v1", "fix": "one sentence"})
+                self.code(data, 1, f"open defect od2 ({source} from {fam}) has not been checked")
+                data["scorers"][0]["open_defects_checked"]["od2"] = "fixed"
+                self.code(data, 0, "PASS")
+        data = self.many()
+        data["open_defects"][0]["source"] = "later-version"
+        self.code(data, 2, "source must be one of")
+        for text in self.docs("references/scorecard.md"):
+            self.assertIn("`earlier-version`", text)
+            self.assertIn("`fix-check`", text)
+
+    def test_cli_calls_cannot_bill_a_key_or_look_things_up(self):
+        en, ko = self.docs("references/cli-recipes.md")
+        for text in (en, ko):
+            for w in ("`codex login status`", "`authMethod`", "`ANTHROPIC_API_KEY`", "`useG1Credits`", "`modelProvider`",
+                      "LM Link", "web_search='\"disabled\"'", '--safe-mode --tools "" --disallowedTools "mcp__*"', "-p < prompt.md",
+                      "-c features.apps=false", "mkdir -p ~/atelier-scores",
+                      "~/atelier-scores/merge-v1-openai-1.md", "~/atelier-scores/merge-v1-anthropic-1.md"):
+                self.assertIn(w, text)
+
+    def test_earlier_scores_inside_the_item_are_blinded(self):
+        en, ko = self.docs("references/blinding-checklist.md")
+        self.assertIn("`[earlier score removed]`", en)
+        self.assertIn("`[앞선 점수 지움]`", ko)
+
+
+class RuleHomeTests(GateCase):
+    """0.11.0: every rule has one home. The rule must be there in both languages, and only there."""
+
+    RULES = {
+        "SKILL.md": (
+            ("is left off the roster for one of five reasons only", "명단에서 빼는 이유는 다섯 가지뿐이다"),
+            ("**Approval 2 freezes the roster.**", "**승인 2가 나면 명단이 확정된다.**"),
+            ("**After that nobody leaves.**", "**그 뒤에는 아무도 빼지 않는다.**"),
+            ("nobody skips a version", "어떤 버전도 건너뛰지 않는다"),
+            ("(isolation is lost, a training setting changes", "(격리가 풀렸다, 학습 설정이 바뀌었다"),
+            ("A different team after the freeze is a new run", "명단이 확정된 뒤에 팀을 바꾸면 새 실행이다"),
+            ("All four must hold", "아래 네 가지가 모두 맞아야 하고"),
+            ("**The chair is an outside AI too**", "**의장도 외부 AI다.**"),
+            ("some paid personal plans, may train", "유료 개인 요금제에도 그런 곳이 있다"),
+            ("Their yes is M's Approval 1", "그것이 M의 승인 1이고"),
+            ("The M reviewer is isolated like a scorer", "M 검토자도 채점자처럼 격리한다"),
+            ("**If only one family would be left to score the merge**", "**통합본을 채점할 회사가 하나만 남게 되면**"),
+            ("anything outside the plan, even public text, needs a new approval", "계획에 없는 전송은 공개된 글이라도 다시 승인받는다"),
+        ),
+        "references/criteria-meeting.md": (
+            ("Send an AI off the roster nothing, not even public text, unless the approved plan names",
+             "승인받은 계획에 그 AI와 그 역할과 그 글이 적혀 있지 않으면, 명단에 없는 AI에는 공개된 글이라도 아무것도 보내지 않는다"),
+            ("what each AI does instead if it fails the entry check", "사전 점검에서 떨어지면 대신 할 일"),
+            ("A limit or a lost connection is not a failed check", "한도에 걸리거나 연결이 끊긴 것은 점검에 떨어진 것이 아니다"),
+            ("in as many parts as the real packet", "실제 묶음과 같은 수로 나눈다"),
+        ),
+        "references/chat-relay.md": (
+            ("If any of the three cannot be turned off, paste nothing", "셋 가운데 하나라도 끌 수 없으면 아무것도 붙여 넣지 말고"),
+            ("an instruction not to search is not a guarantee", "검색하지 말라는 말만으로는 막을 수 없다"),
+            ("Approval 1 says that a search company may see parts of it", "검색 회사가 글의 일부를 볼 수 있다고 승인 1에 적혀 있을 때만"),
+            ("The item must not be findable online under its own words", "그 글의 문구로 검색해서 그 글이 인터넷에 나오면 안 된다"),
+            ("every part except the last ends with another one", "마지막 조각이 아니면 끝에도 확인 줄을 하나 더 넣는다"),
+            ("On a paid account, check on the billing page that automatic top-up is off", "유료 계정이면 첫 글을 보내기 전에 결제 화면에서 자동 충전이 꺼져 있는지 확인한다"),
+            ("Command-line and local models get the same check line", "명령줄로 부르는 모델과 내 컴퓨터에서 돌리는 모델에도"),
+        ),
+        "references/scorecard.md": (
+            ("**before you look at the scores**", "**점수를 보기 전에**"),
+            ("Never ask in a new chat or session", "새 대화나 새 세션에는 부탁하지 않는다"),
+            ('`[]` or "none" is a complete answer', '`[]`나 "없음"은 온전한 답이다'),
+            ("Other lines may be empty", "나머지 줄은 비어 있어도 된다"),
+            ("cannot be continued, even if the tool has a resume command", "이어 가기 명령이 있어도 이어 갈 수 없는 것으로 본다"),
+            ("What the user knows does not void a score", "사용자가 알고 있는 것은 무효 사유가 아니다"),
+            ("no new score is asked for", "그 버전은 탈락이고 점수를 새로 받지 않는다"),
+            ("Before any repair, void or repeat, look at what came back, even if it is cut, in the wrong shape",
+             "고쳐 달라고 하거나 무효로 하거나 다시 받기 전에 돌아온 내용부터 본다. 잘렸거나, 모양이 틀렸거나"),
+            ("a common or task total under 8 when you add up its complete item scores yourself",
+             "의장이 직접 더했을 때 8 미만인 공통이나 작업 합계"),
+            ("counting each missing item as 10", "빠진 항목은 10점으로 친다"),
+            ("from the same model and lane, in a new session", "같은 모델, 같은 길로, 새 세션에서 다시 채점받는다"),
+            ("The proposal names every void score", "무효로 한 점수는 모두 그 합계와 이유를 제안에 적는다"),
+            ("In an M job or a one-family draft the review is the check itself", "M 작업이나 한 회사만의 초안에서는 검토가 곧 확인이다"),
+            ("If a family and its score are both left out of the file, the script still says PASS",
+             "회사와 그 점수를 파일에서 함께 빼도 스크립트는 PASS라고 한다"),
+        ),
+        "references/cli-recipes.md": (
+            ("**Private text goes in through standard input, never as an argument.**",
+             "**비공개 글은 명령의 인수로 넣지 않고 표준 입력으로 넣는다.**"),
+            ("If any of the three is missing, send nothing private", "셋 가운데 하나라도 안 보이면 비공개 글을 보내지 않는다"),
+            ("**Turn LM Link off on this computer before any private text.**", "**비공개 글을 보내기 전에 이 컴퓨터의 LM Link를 끈다.**"),
+            ("**It stops at the plan's limit.**", "**요금제 한도에서 멈춘다.**"),
+            ("**Anything that buys credits by itself stays off, even with a cap**", "**크레딧을 스스로 사는 기능은 상한을 정해도 켜 두지 않는다.**"),
+            ("**None of the commands in this file were run for this version [unverified].**", "**이 파일의 명령은 이번 판에서 하나도 돌려 보지 않았다 [미확인].**"),
+            ("**see it fail once before you trust it**", "**믿기 전에 정말 못 읽는지 한 번 시험한다.**"),
+            ("run `codex features list` first", "먼저 `codex features list`를 돌려"),
+        ),
+        "references/fallbacks.md": (
+            ("The family that made the starting candidate also does the merge", "바탕이 된 후보를 만든 회사가 자기 길에서 통합까지 한다"),
+            ("start from the one labelled A", "A라고 붙인 후보에서 시작한다"),
+            ("Change lanes only when the lane is out or can no longer be isolated, never because of a score", "길은 그 길이 막혔거나 더는 격리할 수 없을 때만 바꾸고, 점수 때문에 바꾸지 않는다"),
+        ),
+    }
+
+    def test_every_rule_is_in_its_home_and_only_there(self):
+        for folder, i in ((EN, 0), (KO, 1)):
+            texts = {str(f.relative_to(folder)).replace("\\", "/"): read(f) for f in sorted(folder.rglob("*.md"))}
+            for home, rules in self.RULES.items():
+                for rule in rules:
+                    found = [rel for rel, text in texts.items() for _ in range(text.count(rule[i]))]
+                    self.assertEqual(found, [home], rule[i])
+
+    def test_the_trial_readmes_say_so_before_any_install_line(self):
+        for name, words in (("README.md", ("This is a trial version (" + VERSION + ")", "0.9.4, on the main branch")),
+                            ("README.ko.md", ("시험판(" + VERSION + ")", "main 브랜치의 0.9.4"))):
+            top = read(ROOT / name).split("npx skills add")[0]
+            for w in words:
+                self.assertIn(w, top)
+
+    def test_the_skill_stays_short(self):
+        # 0.10.4 had 20,414 English words and repeated its rules in several files.
+        words = sum(len(read(f).split()) for f in EN.rglob("*.md"))
+        self.assertLess(words, 16500)
+        self.assertLess(len(read(EN / "SKILL.md").split()), 4300)
+
+    def test_a_shrunk_roster_passes_the_script_so_the_chair_compares_it(self):
+        # Round 31: five companies, one strict scorer. The script stops while the scorer is on the roster,
+        # and cannot see that the family is gone when both entries are removed.
+        data = json.loads(read(MANY))
+        strict = data["scorers"][-1]
+        strict["scores"]["goal"] = 6
+        self.code(data, 1, "item 'goal'")
+        data["scorers"].remove(strict)
+        self.code(data, 1, f"scorer family '{strict['family']}' has no blind score")
+        data["roster"] = [r for r in data["roster"] if r["family"] != strict["family"]]
+        self.code(data, 0, "PASS")
+        for folder, words in ((EN, ("Roster frozen at Approval 2", "compare the roster in every scores file with the frozen one")),
+                              (KO, ("승인 2에서 확정한 명단", "점수 파일마다 적힌 명단이 확정된 명단과 같은지"))):
+            self.assertIn(words[0], read(folder / "assets" / "run-log.md"))
+            self.assertIn(words[1], read(folder / "SKILL.md"))
+
+    def test_no_prompt_text_in_a_command_argument(self):
+        for f in sorted(ROOT.rglob("*.md")):
+            if f.name == "CHANGELOG.md":
+                continue
+            text = read(f)
+            for bad in ("$(cat ", "(Get-Content -Raw prompt.md)", "`cat prompt"):
+                self.assertNotIn(bad, text, (f, bad))
+        for folder in (EN, KO):
+            text = read(folder / "references" / "cli-recipes.md")
+            for call in ("claude ", "codex exec", "gemini -p", "ollama run", "lms chat"):
+                blocks = [b for b in re.findall(r"```bash\n(.*?)```", text, re.S) if call in b]
+                self.assertTrue(any("< prompt.md" in b for b in blocks), (folder, call))
+            self.assertIn("Git Bash", text)
+
+    def test_scorers_get_no_shell_memory_or_hooks_and_makers_no_rubric(self):
+        for folder, never in ((EN, "the rubric (never for a maker)"), (KO, "채점표(제작자에게는 주지 않는다)")):
+            text = read(folder / "references" / "cli-recipes.md")
+            self.assertIn("-c features.memories=false -c features.hooks=false -c features.shell_tool=false", text)
+            self.assertIn(never, read(folder / "references" / "chat-relay.md"))
+
+    def test_every_repair_and_missing_part_shows(self):
+        for folder, pattern in ((EN, r"with three parts: (.+?)\. An answer"), (KO, r"세 조각으로 나눈 예: (.+?)가 있다")):
+            lines = re.findall(r'"([^"]+)"', re.search(pattern, read(folder / "references" / "chat-relay.md")).group(1))
+            self.assertEqual(len(set(lines)), 5)
+            self.assertTrue(all(len(line.split()) == 4 for line in lines), lines)
+
+    def test_links_between_the_files_point_at_something(self):
+        for folder, quoted in ((EN, ("Does this answer count?", "Isolation", "What the user does", "Only one family can build")),
+                               (KO, ("이 답을 집계해도 되나", "격리", "사용자가 할 것", "만들 수 있는 회사가 하나뿐일 때"))):
+            texts = [read(f) for f in folder.rglob("*.md")]
+            for name in quoted:
+                self.assertTrue(any(re.search(r"^#+ " + re.escape(name) + r"\s*$", t, re.M) for t in texts), name)
+            for f in folder.rglob("*.md"):
+                for ref in re.findall(r"`((?:references|assets|scripts)/[a-z-]+\.(?:md|py))`", read(f)):
+                    self.assertTrue((folder / ref).exists(), (f, ref))
+
+    def test_new_version_does_not_borrow_the_old_score(self):
+        self.assertIn(VERSION + " is a trial version that has not passed the gate", read(ROOT / "README.md"))
+        self.assertIn(VERSION + "은 아직 관문을 통과하지 않은 시험판", read(ROOT / "README.ko.md"))
 
 
 if __name__ == "__main__":

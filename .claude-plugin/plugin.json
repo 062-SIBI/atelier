@@ -1,7 +1,7 @@
 {
   "name": "atelier",
-  "description": "Put every AI the user already has to work: several model families build, blind-score and merge important work, and important work is presented as finished only when every other-family scorer rates it 8/10 or higher; otherwise you get a stop report. English (atelier) and Korean (atelier-ko) skills.",
-  "version": "0.9.4",
+  "description": "Put every AI the user can use to work - paid, free or local, from any company: several model families build, blind-score and merge important work, and important work is presented as finished only when every other-family scorer rates it 8/10 or higher; otherwise you get a stop report. English (atelier) and Korean (atelier-ko) skills.",
+  "version": "0.11.1",
   "author": {
     "name": "시온"
   },
@@ -13,6 +13,8 @@
     "claude",
     "codex",
     "gemini",
+    "free-ai",
+    "local-models",
     "skills"
   ]
 }

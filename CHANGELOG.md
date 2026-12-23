@@ -1,5 +1,75 @@
 # Changelog
 
+## 0.11.1 (2026-12, trial)
+Round 32 fixes, published as a trial. Two scorers from other companies scored 0.11.0 and neither passed it: 7.45 common and 7.70 task with two failed gates from one, 7.875 common and 8.15 task from the other. They found three blocking defects between them, all confirmed. **This version fixes the three and has not been scored. 0.9.4 is still the last version that passed.**
+- **A failing merge score is kept whatever its shape.** The exception covered only a missing field or copied line, and did not name a weighted total under 8. A failing answer that was cut or in the wrong shape could be voided and drawn again.
+- **Nothing that buys credits by itself may stay on, even with a cap.** One line allowed auto top-up if Approval 1 named a cap, against the rule that nothing new is bought. Credits already bought may be used up to the amount Approval 1 names.
+- **The command lines are marked as not run**, as in 0.9.4. The Codex switches are described as a claim to check, with `codex features list` first. Any tool that can read files has to fail one harmless reading test before it scores.
+- One fresh same-company review of these fixes found more, fixed here: the exception also covers an only candidate and counts missing items as 10, and paid chats get the same top-up check.
+- The READMEs say at the top that this is a trial and that 0.9.4 on the main branch is the version that passed.
+- Tests: 123. The 8-point rule and `gate.py` are unchanged.
+
+## 0.11.0 (2026-12)
+Round 31 fixes, and a shorter rewrite. Two scorers from other companies scored 0.10.4: 8.625 common and 8.675 task from one, 7.55 common and 7.20 task with one failed gate from the other, so the lowest decides and it did not pass. Both said that the rules had become long and were repeated in several files, and one found three blocking defects, all confirmed. This version has not been scored yet.
+- Every rule has one home now, and the other files point to it. The skill text is about a fifth shorter than 0.10.4 (roughly 16,000 words instead of 20,400). A test checks that each core rule stands in its home file once, in both languages.
+- **The roster freezes at Approval 2.** Isolation failures, the data rule and the entry check can take a family off the roster only before building starts. After that a family that cannot score makes the run wait or stop. 0.10.4 said this in one file and the opposite in three others. The run log keeps the frozen roster, and the chair compares every scores file with it, because `gate.py` cannot see a family that is missing from the file.
+- **Prompts go in through standard input.** The Ollama, Gemini and Antigravity lines put the whole prompt into a command argument, which other programs and logs on the computer can read. On Windows the lines are for Git Bash, because PowerShell refuses `<`.
+- **A chat with no switch for web search** may score only text the user would be willing to publish, with an approval that covers the search company, and only if the item cannot be found online under its own words. An answer that shows it looked up the item, its maker or earlier scores is void.
+- One table says whether an answer counts, in place of four passages in three files. Isolation is one list of four points for every lane.
+- Three fresh same-company reviews of the rewrite found more, fixed here. The Codex scoring line takes away the shell, because a read-only sandbox still reads every file the account can. Makers never get the rubric. A lane that can no longer be isolated may be changed. An answer that was not blind never counts, not even a failing one; a blind merge score that fails is kept even if a copied line is missing, so it cannot be drawn again. The reviewer role no longer takes a family out of scoring. Old logs that may hold private text are opened only after asking. Blocking defects named on the starting candidate go to the scorers of the merge.
+- Smaller: the M reviewer is isolated like a scorer; the backup chair is part of the Approval 1 list; the first worked example uses the current table and names the backup chair; the second shows what happens when a chat loses its isolation after building started.
+- Tests: 122. Wording tests that only repeated old sentences are replaced by the one-home test. The 8-point rule and `gate.py` are unchanged.
+
+## 0.10.4 (2026-12)
+Round 30 fixes. Two scorers from other companies scored 0.10.3 with every gate passed: 8.55 common and 8.675 task from one, 7.65 common and 7.85 task from the other, so the lowest decides and it did not pass. One scorer found two blocking defects, both confirmed. This version has not been scored yet.
+- Missing check lines, a broken shape or one missing field are asked for only in the same chat or session. A new session could copy the check lines from the message it had just been given, and a score given on a cut text would then have counted. If the first chat cannot be continued, the answer is treated as cut and a new complete blind one is needed.
+- LM Studio: LM Link has to be off before any private text, with the setting, the command and the status check named. Seeing the model loaded on this device is not enough, because a call goes to the preferred device when more than one has it.
+- Three fresh same-company reviews before scoring found more, fixed here. With two companies, the maker of the starting candidate now merges and the other company scores, so nobody is the only scorer of mostly its own text; the merging company's own fresh review goes to that scorer as open defects. An answer that already fails the gate is kept, never drawn again over a missing field. The chair is named as an outside AI: it asks before opening private text. The stricter data rule follows the account's training setting, paid personal plans included. The copied lines are checked before the scores, and command-line calls all count as not resumable, so the choice cannot follow the score; a cut answer has a last retry that a one-shot command can do. An M job asks once before its first send and has its own short reviewer form.
+- Smaller: the Codex scoring line also turns off memories and hooks; LM Studio has its own call lines; an app without a memory or connected-apps feature counts as isolated; the backup chair is named at Approval 1 with a line to paste; the Kimi, Gemini and DeepSeek rows say no more than the pages do.
+- Tests: 134. The 8-point rule and `gate.py` are unchanged.
+
+## 0.10.3 (2026-12)
+Round 29 fixes. A scorer from another company gave 0.10.2 7.55 common and 7.625 task, with every gate passed. It found the round 28 defects fixed and two new ones, both confirmed. That scorer could read the scores of earlier versions in this file, so its score was not blind; the defects stand on their own. This version has not been scored yet.
+- A cut or incomplete review no longer goes into `void_scores`, which `gate.py` refuses for an AI off the roster or the maker's own company. `chat-relay.md` has a section for it: keep the raw answer, carry its blocking defects under the review's own source, and never report it as "no defects found".
+- Local models: `OLLAMA_HOST` is set to this computer on the server and on every call, with a made-up test line and three things to see before any private text is sent.
+- The blinding checklist names earlier scores inside the item (a changelog, a README table).
+- Two fresh same-company reviews before scoring found eight more, fixed here. In an M job or a one-company draft the review is the check itself, so nothing is delivered on an incomplete one. A defect raised on the version before a revision, or by the family that checks the fixes, can now be entered (`earlier-version`, `fix-check`); before, `gate.py` refused some of them, so they could get lost. Command-line tools get four checks before the first call: on the plan and not on a key, stops at the plan's limit, the scorer sees only the packet (web search off, no connected apps), and cannot write. LM Studio's LM Link is named. The Korean text no longer voids an answer for an empty optional line.
+- Also: a missed entry check is not a failed one; a missing answer is asked for without spending the revision; the proposal lists first scores replaced by a rescore; two rows of `free-ais.md` no longer claim what the linked page does not say.
+- Smaller: the first worked example's Approval 1 names the fresh session of the chair's own company; the Muse row links Meta's Korean announcement; the READMEs say which version the published test counts belong to.
+- Tests: 127. The 8-point rule is unchanged; `gate.py` accepts the two new open-defect sources, and each still fails the run until a counted blind scorer answers it.
+
+## 0.10.2 (2026-12)
+Round 28 fixes. A scorer from another company gave 0.10.1 7.325 common and 7.15 task, with one failed gate. It found the five defects from round 27 fixed and three new ones, all confirmed. This version has not been scored yet.
+- An AI off the roster gets nothing, not even public text, unless the approved plan names that AI, the role and the material. Approval 1 now says what each AI does if it fails the entry check, and the worked example shows it.
+- Chat isolation is a condition, not a wish: a chat scores, reviews or builds only without memory, project context, custom instructions or connected apps, as seen by the user on the screen. An app where any of these cannot be turned off uses another approved lane or is left off the roster ("chat isolation unavailable").
+- A packet sent in parts carries check lines at the start and end of its parts, and the answer must copy them all, so a missing middle part or a cut end shows. The entry check is sent in as many parts as the real packet.
+- After Approval 1 an AI leaves the team only before building starts and only for a listed cause. Once building starts nobody leaves.
+- `free-ais.md`: ChatGPT Free's file number, the age and purpose limits of Google AI Studio, and what the Grok page does not say.
+- Tests: 118. The 8-point rule and `gate.py` are unchanged from 0.10.1.
+
+## 0.10.1 (2026-12)
+Round 27 fixes. One scorer from another company gave 0.10.0 6.85 common and 6.80 task, with two failed gates and five blocking defects, all confirmed. This version has not been scored yet.
+- The candidate-stage exception is gone. 0.10.0 let the call plan name two or three scorers for the candidates, which could leave out a strict one and change the ranking. Every roster family now scores every candidate and merge it did not make, as in 0.9.4.
+- A cut or void scoring answer counts as sent. `chat-relay.md` told the chair to drop a cut answer and then allowed "out: quota", so a low score could disappear. The family now goes into `void_scores`, which `gate.py` refuses to combine with `out`; its blocking defects stay open, and the run waits for one complete blind answer from the same model and lane, or stops.
+- A score is void when the AI that scored was given a maker's name or earlier scores, in both languages. The English text also voided it when the user knew the name, which Approval 1 always shows.
+- The worked example shows Approval 1 with the entry check still to come, and records its results afterwards. The first example's call plan names the entry check too.
+- `free-ais.md`: training rules now carry the exceptions on the providers' pages (conversations flagged for safety or rated by the user; other data terms by region and account). When it is unclear which terms apply, training counts as on.
+- Found in a same-company review before scoring: a complete score is no longer void over a miscopied check line (the two lines are asked for once), and the proposal names every void score; an AI off the roster gets the text only if the plan, the data rule and write isolation allow it; what happens when a family, even the chair's own, fails the entry check is written down; a resent message carries the open defects; the team is fixed at Approval 1.
+- Notes: S and M name the AIs on the table and the pick in one line; `gate.py` refuses `other-unknown` in the roster. The 8-point rule is unchanged.
+- Tests: 115.
+
+## 0.10.0 (2026-12)
+The method is no longer written around three companies. Not yet scored by other companies' models: until it is, the scores in the READMEs belong to 0.9.4.
+- Every AI the user can use is a candidate for every job: paid, free, or an open-weight model on their own computer. The chair lays them all out, weighs what each would add, and picks the team, from two companies to all of them; the user sees the whole list and can change it. 0.9.4 gave every AI a role instead. Three lanes (cli, chat, local) say how each is reached. The cover rules for chair, code merge and makers work for any set of companies; the old three-company table is gone, because it could name a different chair from the one the user is talking to. A job where only one AI can build has its own path ("single candidate").
+- New `references/free-ais.md`: AIs usable without a new payment or API key, with limits, training and storage as the providers' own pages gave them on 2026-12-23, and what could not be confirmed.
+- New `references/chat-relay.md`: how to use an AI that only has a web or app chat. The user pastes; nothing is scripted. It also covers a chair that has no command line, as in Claude.ai.
+- Data rule for free plans: only text the user would be willing to publish, unless the user has checked that training is off.
+- Entry check: every family, before anything is built, reads a made-up text with two planted defects. This decides who can score, and nobody is dropped from the roster after building starts. The five reasons for leaving a family off are the same in every file, and the user is told each one.
+- `gate.py`: an open defect may come from a family that is not in the roster (`off-roster-review`); a counted blind scorer must still answer it. The 8-point rule and everything else in the script are unchanged.
+- When two or more roster families made no candidate, the call plan may name two or three of them to score the candidates; every roster family that did not merge still scores the merge.
+- Gemini CLI is no longer offered as the personal-account route: Google ended that sign-in on June 18, 2026.
+- Tests: 107. New sample file with five companies.
+
 ## 0.9.4 (2026-12)
 Round 19 fix: both scorers found the same blocking defect, reproduced.
 - The 0.9.3 test that copies the package and makes the README's `OWNER_NAME` replacement still required the literal placeholder in the real files, so after a user made the replacement, the documented test run failed; inside the copy it skipped itself, which hid this. The test now skips when `OWNER_NAME` is already replaced, and the copy runs the suite exactly as a user would, with no variable that skips it.

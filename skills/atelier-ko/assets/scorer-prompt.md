@@ -12,7 +12,7 @@
 <가린 후보 A, B, C>
 
 [열린 결함]
-<세는 점수 밖에서 나온 막는 결함. 각각 아이디, 결함, 제안된 수정. 없으면 "없음". 결함마다 open_defects_checked에는 fixed(채점한 글에서 고쳐짐)나 refuted(처음부터 결함이 아님)만 적고, refuted로 적은 결함의 이유는 맨 끝 refutations 줄에 적어라. 아직 남아 있으면 open_defects_checked에는 적지 말고 blocking_defects에 적어라.>
+<집계하는 점수와 따로 나온 막는 결함. 각각 아이디, 결함, 제안된 수정. 없으면 "없음". 결함마다 open_defects_checked에는 fixed(채점한 글에서 고쳐짐)나 refuted(처음부터 결함이 아님)만 적고, refuted로 적은 결함의 이유는 맨 끝 refutations 줄에 적어라. 아직 남아 있으면 open_defects_checked에는 적지 말고 blocking_defects에 적어라.>
 
 [출력]
 candidate: <A|B|C>
@@ -22,7 +22,7 @@ task_scores: {<항목>: }
 open_defects_checked: {<아이디>: fixed|refuted}
 weighted:
 task_weighted:
-blocking_defects:
+blocking_defects:   (없으면 []라고 적어라)
   - defect:
     fix:
 strength:

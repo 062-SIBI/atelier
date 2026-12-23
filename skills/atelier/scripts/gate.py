@@ -28,10 +28,11 @@ WHAT THIS SCRIPT DOES NOT CHECK (the chair checks these; the run log records the
   - Whether a family left off the roster really cannot do the job, or
     cannot be run with write isolation. The
     roster holds only families with a model able to read and score this kind
-    of item; a family left off has its reason in the run log's step 0 table.
+    of item and allowed to see the text; a family left off has its reason in
+    the run log's step 0 table. A family missing here is never reported.
   - Whether each replacement blind score was made after the void one.
-  - Whether a score was blind. Only blind scores are entered; a score that was
-    not blind is not entered at all (see void_scores and open_defects).
+  - Whether a score was blind. Only blind, complete scores are entered; one that
+    was not blind or came back cut is not entered at all (see void_scores and open_defects).
   - Whether the file copies the scorers' outputs faithfully and leaves none out.
 
 NAMES
@@ -70,8 +71,10 @@ FILE (tier L)
 }
   roster        every family of the step 0 inventory for THIS version that
                 has a model able to read and score this kind of item, each
-                once (a family with no such model, or one that cannot be run
-                with write isolation, is left off the roster, with
+                once (a family with no such model, one that cannot be run with
+                write isolation, one that failed the entry check, or one
+                the data rule does not allow or the approved plan did not
+                choose is left off, with
                 that reason written in the run log's step 0 table):
                 "maker" (exactly one: the family that made, or for a merge
                 merged, what is gated), "scorer" (must have a counted blind
@@ -81,13 +84,18 @@ FILE (tier L)
                 the "checked" note is true.
                 An other-<slug> entry also needs "company_check"; a listed id
                 may have one.
-  void_scores   optional: families whose score for this version was not blind.
+  void_scores   optional: families whose score for this version was not blind
+                or came back cut.
                 The score itself is not entered; the family stays a scorer,
                 cannot be out, and must send a blind score.
   open_defects  optional: blocking defects raised outside the counted scores,
                 {"id": "od1", "from": "<family>", "source": "same-family-review"
-                or "non-blind-score", "defect": "...", "fix": "..."}. Each fails
-                the run until a counted scorer entry lists it in
+                or "non-blind-score" or "off-roster-review" (a family that is not
+                in the roster) or "earlier-version" (carried over from the
+                version before the revision, any family) or "fix-check" (from
+                the family that checked the fixes, never the maker),
+                "defect": "...", "fix": "..."}. Each fails the run until a
+                counted scorer entry lists it in
                 "open_defects_checked": {"od1": "fixed"} (or "refuted").
   scorers       one blind entry per scorer family. A second entry with
                 "rescore": true is allowed only for a family whose first
@@ -119,13 +127,14 @@ KNOWN_COMPANIES = ("anthropic", "openai", "google", "xai", "meta", "mistral", "d
                    "moonshot", "zhipu", "microsoft", "amazon", "cohere", "baidu", "bytedance", "tencent",
                    "nvidia", "perplexity")
 OTHER_PREFIX = "other-"
+UNKNOWN = "other-unknown"  # only as the "from" of an off-roster review, never in the roster
 NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")
 ROLES = ("maker", "scorer", "out")
 CAUSES = {"quota": "usage used up",
           "subscription-ended": "subscription ended",
           "connection-failed": "connection failed again after one retry"}
-SOURCES = ("same-family-review", "non-blind-score")
+SOURCES = ("same-family-review", "non-blind-score", "off-roster-review", "earlier-version", "fix-check")
 VERDICTS = ("fixed", "refuted")
 # Fillers are letters to Python but print as nothing; they never count in a note.
 FILLERS = {"\u115f", "\u1160", "\u3164", "\uffa0", "\u2800"}
@@ -147,6 +156,7 @@ NOT_CHECKED = ("not checked by this script (the chair's record): which company m
                "whether a family left off the roster really cannot do the job "
                "or be run with write isolation, "
                "whether each replacement blind score was made after the void one, "
+               "whether each earlier-version defect was raised on an earlier version, "
                "and whether this file copies every scorer output")
 
 
@@ -278,6 +288,9 @@ def read_roster(raw):
             raise InputError(f"{who}: must be an object")
         fam = family_id(e.get("family"), who)
         who = f"{who} ({fam})"
+        if fam == UNKNOWN:
+            raise InputError(f"{who}: an AI whose company is hidden cannot be on the roster; "
+                             "enter what it found in open_defects as off-roster-review")
         role = e.get("role")
         if role not in ROLES:
             raise InputError(f'{who}: role must be "maker", "scorer" or "out"')
@@ -323,7 +336,7 @@ def read_void(raw, roster, notes):
         if f in void:
             raise InputError(f"void_scores: {f} is listed twice")
         void.add(f)
-        notes.append(f"{f}: a score that was not blind was set aside (kept in the run log, not counted)")
+        notes.append(f"{f}: a score that was not blind or came back cut was set aside (kept in the run log, not counted)")
     return void
 
 
@@ -338,10 +351,20 @@ def read_open(raw, roster, maker, void):
         if did in open_defects:
             raise InputError(f"{who}: id {did} is used twice")
         src = family_id(d["from"], f"{who} from")
-        if src not in roster:
-            raise InputError(f"{who}: from {src} is not in the roster")
         if d["source"] not in SOURCES:
-            raise InputError(f'{who}: source must be "same-family-review" or "non-blind-score"')
+            raise InputError(f'{who}: source must be one of: ' + ", ".join(SOURCES))
+        if d["source"] == "earlier-version":
+            pass  # any family; the closing note tells the chair to check that it is not from this version
+        elif d["source"] == "fix-check":
+            if src in (maker, UNKNOWN):
+                raise InputError(f"{who}: a fix check comes from a named family other than the maker, not {src}")
+        elif d["source"] == "off-roster-review":
+            if src in roster:
+                raise InputError(f"{who}: {src} is in the roster, so this is not an off-roster review; a scorer "
+                                 "lists a defect in its own blocking_defects, the maker's family uses "
+                                 "same-family-review")
+        elif src not in roster:
+            raise InputError(f"{who}: from {src} is not in the roster")
         if d["source"] == "same-family-review" and src != maker:
             raise InputError(f"{who}: a same-family review comes from the maker's family ({maker}), not {src}")
         if d["source"] == "non-blind-score" and src not in void:
