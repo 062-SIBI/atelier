@@ -6,7 +6,7 @@
 
 > **This is a trial version (0.11.1). It has not passed its own 8-point gate.** The last version that was scored, 0.11.0, failed: 7.45 common and 7.70 task from one company's model, 7.875 and 8.15 from another's, with three blocking defects. 0.11.1 fixes those three and has not been scored.
 >
-> **The version that passed is 0.9.4, on the main branch.** The one-line and plugin installs below should give you 0.9.4, because they read the main branch [unverified]. To try this one, download `atelier.zip` or `atelier-ko.zip` from the 0.11.1 pre-release, or this branch with **Code → Download ZIP**.
+> **The version that passed is 0.9.4, on the main branch.** The one-line and plugin installs below should give you 0.9.4, because they read the main branch [unverified]. To try this one, download this branch with **Code → Download ZIP**.
 
 ```bash
 npx skills add 062-SIBI/atelier --skill atelier
